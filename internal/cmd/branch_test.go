@@ -155,6 +155,7 @@ const (
   },
   "id": "br-12345",
   "memory_gbs": 2,
+  "metrics": null,
   "name": "test-branch",
   "project_id": "test-project-123",
   "service_id": "svc-12345",
@@ -183,6 +184,7 @@ endpoint:
 host: br-12345.test-project-123.branch.tsdb.cloud.timescale.com
 id: br-12345
 memory_gbs: 2
+metrics: null
 name: test-branch
 port: 36956
 project_id: test-project-123
