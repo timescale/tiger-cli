@@ -55,6 +55,7 @@ func TestServiceForkTool(t *testing.T) {
 		"region":            "us-east-1",
 		"created":           "2025-01-15T10:30:00Z",
 		"environment":       "DEV",
+		"storage":           "843.5 GB",
 		"replicas":          float64(0),
 		"direct_endpoint":   "u8me885b93.test-project-id.tsdb.cloud.timescale.com:5432",
 		"connection_string": "postgresql://tsdbadmin@u8me885b93.test-project-id.tsdb.cloud.timescale.com:5432/tsdb?sslmode=require",

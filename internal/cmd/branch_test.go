@@ -77,6 +77,11 @@ func sampleBranch(overrides ...func(*api.Branch)) api.Branch {
 			Host: new("br-12345.test-project-123.branch.tsdb.cloud.timescale.com"),
 			Port: new(36956),
 		},
+		Metrics: &api.BranchMetrics{
+			CPUMillicores: new(120),
+			MemoryMb:      new(512),
+			StorageMb:     new(1229),
+		},
 	}
 	for _, o := range overrides {
 		o(&branch)
@@ -134,6 +139,7 @@ const (
 │ Status            │ READY                                                                                                       │
 │ CPU               │ 0.25 cores                                                                                                  │
 │ Memory            │ 2 GB                                                                                                        │
+│ Storage           │ 1.2 GB changed on this branch (billed)                                                                      │
 │ Created By        │ Jane Doe (jane.doe@example.com)                                                                             │
 │ Created           │ 2025-01-16 09:00:00 UTC                                                                                     │
 │ Direct Endpoint   │ br-12345.test-project-123.branch.tsdb.cloud.timescale.com:36956                                             │
@@ -155,6 +161,11 @@ const (
   },
   "id": "br-12345",
   "memory_gbs": 2,
+  "metrics": {
+    "cpu_millicores": 120,
+    "memory_mb": 512,
+    "storage_mb": 1229
+  },
   "name": "test-branch",
   "project_id": "test-project-123",
   "service_id": "svc-12345",
@@ -183,6 +194,10 @@ endpoint:
 host: br-12345.test-project-123.branch.tsdb.cloud.timescale.com
 id: br-12345
 memory_gbs: 2
+metrics:
+  cpu_millicores: 120
+  memory_mb: 512
+  storage_mb: 1229
 name: test-branch
 port: 36956
 project_id: test-project-123
@@ -196,7 +211,8 @@ status: READY
 // sampleBranchTableNoCreator, sampleBranchJSONNoCreator, and
 // sampleBranchYAMLNoCreator are the table, JSON, and YAML output of
 // sampleBranch when the API returns no creator. sampleBranchTableNamelessCreator
-// is its table output when the creator has no name.
+// is its table output when the creator has no name. The NoMetrics variants are
+// its output when the API returns no metrics.
 var (
 	sampleBranchJSONNoCreator = strings.Replace(sampleBranchJSON, `  "creator": {
     "email": "jane.doe@example.com",
@@ -214,9 +230,27 @@ var (
 	sampleBranchTableNamelessCreator = strings.Replace(sampleBranchTable,
 		"│ Created By        │ Jane Doe (jane.doe@example.com)  ",
 		"│ Created By        │ jane.doe@example.com             ", 1)
+	sampleBranchTableNoMetrics = strings.Replace(sampleBranchTable,
+		"│ Storage           │ 1.2 GB changed on this branch (billed)                                                                      │\n", "", 1)
+	sampleBranchJSONNoMetrics = strings.Replace(sampleBranchJSON, `  "metrics": {
+    "cpu_millicores": 120,
+    "memory_mb": 512,
+    "storage_mb": 1229
+  },
+`, `  "metrics": null,
+`, 1)
+	sampleBranchYAMLNoMetrics = strings.Replace(sampleBranchYAML, `metrics:
+  cpu_millicores: 120
+  memory_mb: 512
+  storage_mb: 1229
+`, `metrics: null
+`, 1)
 )
 
 // noCreator and namelessCreator are sampleBranch overrides removing the
 // branch's creator and the creator's name, respectively.
 func noCreator(b *api.Branch)       { b.Creator = nil }
 func namelessCreator(b *api.Branch) { b.Creator.Name = "" }
+
+// noMetrics is a sampleBranch override removing the branch's metrics.
+func noMetrics(b *api.Branch) { b.Metrics = nil }

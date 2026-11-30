@@ -274,6 +274,7 @@ func TestBranchCreateTool(t *testing.T) {
 					"creator":    map[string]any{"id": "42", "name": "Jane Doe", "email": "jane.doe@example.com"},
 					"created":    "2025-01-16T09:00:00Z",
 					"resources":  map[string]any{"cpu": "0.25 cores", "memory": "2 GB"},
+					"storage":    "1.2 GB",
 					"password":   "branch-pw",
 				},
 				"message": acceptedMsg,

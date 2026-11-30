@@ -144,6 +144,11 @@ func TestServiceListCmd(t *testing.T) {
     host: svc-12345.project.tsdb.cloud.timescale.com
     port: 5432
   host: svc-12345.project.tsdb.cloud.timescale.com
+  metrics:
+    cpu_millicores: 1200
+    memory_mb: 3072
+    milli_cpu: 1200
+    storage_mb: 863744
   name: test-service
   port: 5432
   project_id: test-project-123
@@ -165,6 +170,11 @@ func TestServiceListCmd(t *testing.T) {
     host: svc-67890.project.tsdb.cloud.timescale.com
     port: 5432
   host: svc-67890.project.tsdb.cloud.timescale.com
+  metrics:
+    cpu_millicores: 1200
+    memory_mb: 3072
+    milli_cpu: 1200
+    storage_mb: 863744
   name: analytics-db
   port: 5432
   project_id: test-project-123
@@ -219,6 +229,12 @@ const serviceListJSON = `[
       "host": "svc-12345.project.tsdb.cloud.timescale.com",
       "port": 5432
     },
+    "metrics": {
+      "cpu_millicores": 1200,
+      "memory_mb": 3072,
+      "milli_cpu": 1200,
+      "storage_mb": 863744
+    },
     "name": "test-service",
     "project_id": "test-project-123",
     "region_code": "us-east-1",
@@ -246,6 +262,12 @@ const serviceListJSON = `[
     "endpoint": {
       "host": "svc-67890.project.tsdb.cloud.timescale.com",
       "port": 5432
+    },
+    "metrics": {
+      "cpu_millicores": 1200,
+      "memory_mb": 3072,
+      "milli_cpu": 1200,
+      "storage_mb": 863744
     },
     "name": "analytics-db",
     "project_id": "test-project-123",

@@ -401,6 +401,7 @@ Connect with: tiger db psql
 │ CPU               │ 1 core                                                                                      │
 │ Memory            │ 4 GB                                                                                        │
 │ IOPS              │ 12000                                                                                       │
+│ Storage           │ 843.5 GB used                                                                               │
 │ Created           │ 2025-01-15 10:30:00 UTC                                                                     │
 │ Direct Endpoint   │ svc-12345.project.tsdb.cloud.timescale.com:5432                                             │
 │ Connection String │ postgresql://tsdbadmin@svc-12345.project.tsdb.cloud.timescale.com:5432/tsdb?sslmode=require │
@@ -424,6 +425,7 @@ const sampleForkedServiceTable = `┌──────────────�
 │ Region            │ us-east-1                                                                                   │
 │ CPU               │ 1 core                                                                                      │
 │ Memory            │ 4 GB                                                                                        │
+│ Storage           │ 843.5 GB used                                                                               │
 │ Created           │ 2025-01-15 10:30:00 UTC                                                                     │
 │ Direct Endpoint   │ svc-12345.project.tsdb.cloud.timescale.com:5432                                             │
 │ Connection String │ postgresql://tsdbadmin@svc-12345.project.tsdb.cloud.timescale.com:5432/tsdb?sslmode=require │
