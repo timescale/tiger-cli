@@ -27,7 +27,6 @@ func TestServiceGetTool(t *testing.T) {
 		s.Created = created
 		s.Metadata = &api.ServiceMetadata{Environment: new("PROD")}
 		s.Resources = []api.Resource{{Spec: &api.ResourceSpec{CPUMillis: new(2000), MemoryGbs: new(8), Iops: new(6000)}}}
-		s.Metrics = &api.ServiceMetrics{CPUMillicores: new(1200), MemoryMb: new(3072), StorageMb: new(863744)}
 		s.HaReplicas = &api.HAReplica{ReplicaCount: new(2)}
 		s.Endpoint = endpoint
 		s.ConnectionPooler = &api.ConnectionPooler{
@@ -86,6 +85,7 @@ func TestServiceGetTool(t *testing.T) {
 			"region":            "us-east-1",
 			"created":           "2025-01-15T09:30:00Z",
 			"environment":       "DEV",
+			"storage":           "843.5 GB",
 			"replicas":          float64(0),
 			"direct_endpoint":   "e6ue9697jf.project.tsdb.cloud.timescale.com:5432",
 			"password":          "super-secret-pw",
@@ -150,6 +150,32 @@ func TestServiceGetTool(t *testing.T) {
 			wantOutput: full,
 		},
 		{
+			// Of the metrics, only the storage is returned, so without them
+			// there's no storage.
+			name: "without metrics",
+			tool: toolServiceGet,
+			args: args,
+			mock: setupGet(sampleService(func(s *api.Service) {
+				s.Created = created
+				s.Endpoint = endpoint
+				s.Metrics = nil
+			})),
+			wantOutput: map[string]any{
+				"service": map[string]any{
+					"id":                "e6ue9697jf",
+					"name":              "test-service",
+					"status":            "READY",
+					"type":              "TIMESCALEDB",
+					"region":            "us-east-1",
+					"created":           "2025-01-15T09:30:00Z",
+					"environment":       "DEV",
+					"replicas":          float64(0),
+					"direct_endpoint":   "e6ue9697jf.project.tsdb.cloud.timescale.com:5432",
+					"connection_string": "postgresql://tsdbadmin@e6ue9697jf.project.tsdb.cloud.timescale.com:5432/tsdb?sslmode=require",
+				},
+			},
+		},
+		{
 			// No port is guessed, for the direct endpoint or the pooler, so
 			// an endpoint without one isn't returned or connected to.
 			name: "endpoints without a port",
@@ -171,6 +197,7 @@ func TestServiceGetTool(t *testing.T) {
 					"region":            "us-east-1",
 					"created":           "2025-01-15T09:30:00Z",
 					"environment":       "DEV",
+					"storage":           "843.5 GB",
 					"replicas":          float64(0),
 					"connection_string": "",
 				},
@@ -209,6 +236,7 @@ func TestServiceGetTool(t *testing.T) {
 					"created":           "2025-01-15T09:30:00Z",
 					"environment":       "DEV",
 					"resources":         map[string]any{"cpu": "2 cores", "memory": "16 GB", "iops": float64(12000)},
+					"storage":           "843.5 GB",
 					"replicas":          float64(0),
 					"branch_count":      float64(2),
 					"direct_endpoint":   "e6ue9697jf.project.tsdb.cloud.timescale.com:5432",
@@ -234,6 +262,7 @@ func TestServiceGetTool(t *testing.T) {
 					"region":            "us-east-1",
 					"created":           "2025-01-15T09:30:00Z",
 					"environment":       "DEV",
+					"storage":           "843.5 GB",
 					"replicas":          float64(0),
 					"direct_endpoint":   "e6ue9697jf.project.tsdb.cloud.timescale.com:5432",
 					"connection_string": "postgresql://tsdbadmin@e6ue9697jf.project.tsdb.cloud.timescale.com:5432/tsdb?sslmode=require",
@@ -262,6 +291,7 @@ func TestServiceGetTool(t *testing.T) {
 					"region":            "us-east-1",
 					"created":           "2025-01-15T09:30:00Z",
 					"environment":       "DEV",
+					"storage":           "843.5 GB",
 					"replicas":          float64(0),
 					"direct_endpoint":   "e6ue9697jf.project.tsdb.cloud.timescale.com:5432",
 					"connection_string": "postgresql://tsdbadmin@e6ue9697jf.project.tsdb.cloud.timescale.com:5432/tsdb?sslmode=require",

@@ -531,6 +531,12 @@ func sampleService(overrides ...func(*api.Service)) api.Service {
 		RegionCode:  "us-east-1",
 		Status:      api.DeployStatusREADY,
 		Platform:    new(api.ServicePlatformSTANDARD),
+		Metrics: &api.ServiceMetrics{
+			CPUMillicores: new(1200),
+			MemoryMb:      new(3072),
+			MilliCPU:      new(1200),
+			StorageMb:     new(863744),
+		},
 	}
 	for _, o := range overrides {
 		o(&svc)
@@ -605,6 +611,11 @@ func sampleBranch(overrides ...func(*api.Branch)) api.Branch {
 			Host: new("br4nch1d9x.test-project-123.branch.tsdb.cloud.timescale.com"),
 			Port: new(36956),
 		},
+		Metrics: &api.BranchMetrics{
+			CPUMillicores: new(120),
+			MemoryMb:      new(512),
+			StorageMb:     new(1229),
+		},
 	}
 	for _, o := range overrides {
 		o(&branch)
@@ -623,6 +634,7 @@ func sampleBranchDetail(status api.DeployStatus) map[string]any {
 		"creator":           map[string]any{"id": "42", "name": "Jane Doe", "email": "jane.doe@example.com"},
 		"created":           "2025-01-16T09:00:00Z",
 		"resources":         map[string]any{"cpu": "0.25 cores", "memory": "2 GB"},
+		"storage":           "1.2 GB",
 		"direct_endpoint":   "br4nch1d9x.test-project-123.branch.tsdb.cloud.timescale.com:36956",
 		"connection_string": "postgresql://tsdbadmin@br4nch1d9x.test-project-123.branch.tsdb.cloud.timescale.com:36956/tsdb?sslmode=require",
 	}

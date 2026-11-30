@@ -154,7 +154,11 @@ func TestBranchListCmd(t *testing.T) {
     },
     "id": "br-12345",
     "memory_gbs": 2,
-    "metrics": null,
+    "metrics": {
+      "cpu_millicores": 120,
+      "memory_mb": 512,
+      "storage_mb": 1229
+    },
     "name": "test-branch",
     "project_id": "test-project-123",
     "service_id": "svc-12345",
@@ -196,7 +200,11 @@ func TestBranchListCmd(t *testing.T) {
     },
     "id": "br-12345",
     "memory_gbs": 2,
-    "metrics": null,
+    "metrics": {
+      "cpu_millicores": 120,
+      "memory_mb": 512,
+      "storage_mb": 1229
+    },
     "name": "test-branch",
     "project_id": "test-project-123",
     "service_id": "svc-12345",
@@ -232,7 +240,10 @@ func TestBranchListCmd(t *testing.T) {
   host: br-12345.test-project-123.branch.tsdb.cloud.timescale.com
   id: br-12345
   memory_gbs: 2
-  metrics: null
+  metrics:
+    cpu_millicores: 120
+    memory_mb: 512
+    storage_mb: 1229
   name: test-branch
   port: 36956
   project_id: test-project-123
@@ -265,7 +276,10 @@ func TestBranchListCmd(t *testing.T) {
   host: br-12345.test-project-123.branch.tsdb.cloud.timescale.com
   id: br-12345
   memory_gbs: 2
-  metrics: null
+  metrics:
+    cpu_millicores: 120
+    memory_mb: 512
+    storage_mb: 1229
   name: test-branch
   port: 36956
   project_id: test-project-123

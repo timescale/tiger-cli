@@ -728,6 +728,12 @@ func sampleService(overrides ...func(*api.Service)) api.Service {
 				Iops:      new(6000),
 			},
 		}},
+		Metrics: &api.ServiceMetrics{
+			CPUMillicores: new(1200),
+			MemoryMb:      new(3072),
+			MilliCPU:      new(1200),
+			StorageMb:     new(863744),
+		},
 	}
 	for _, o := range overrides {
 		o(&svc)

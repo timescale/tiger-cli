@@ -18,11 +18,6 @@ func TestServiceGetCmd(t *testing.T) {
 		s.Metadata = &api.ServiceMetadata{Environment: new("PROD")}
 		s.Resources[0].Spec.CPUMillis = new(2000)
 		s.Resources[0].Spec.MemoryGbs = new(8)
-		s.Metrics = &api.ServiceMetrics{
-			CPUMillicores: new(1200),
-			MemoryMb:      new(3072),
-			StorageMb:     new(863744),
-		}
 		s.HaReplicas = &api.HAReplica{ReplicaCount: new(2)}
 		s.ConnectionPooler = &api.ConnectionPooler{
 			Endpoint: &api.Endpoint{
@@ -37,6 +32,8 @@ func TestServiceGetCmd(t *testing.T) {
 		s.Resources[0].Spec.CPUMillis = nil
 		s.Resources[0].Spec.MemoryGbs = nil
 	})
+
+	noMetrics := sampleService(func(s *api.Service) { s.Metrics = nil })
 
 	fluidService := sampleService(fluidPlatform)
 	experimental := withEnv("TIGER_EXPERIMENTAL", "true")
@@ -201,6 +198,7 @@ func TestServiceGetCmd(t *testing.T) {
 │ Region            │ us-east-1                                                                                   │
 │ CPU               │ shared                                                                                      │
 │ Memory            │ shared                                                                                      │
+│ Storage           │ 843.5 GB used                                                                               │
 │ Created           │ 2025-01-15 10:30:00 UTC                                                                     │
 │ Direct Endpoint   │ svc-12345.project.tsdb.cloud.timescale.com:5432                                             │
 │ Connection String │ postgresql://tsdbadmin@svc-12345.project.tsdb.cloud.timescale.com:5432/tsdb?sslmode=require │
@@ -226,6 +224,28 @@ func TestServiceGetCmd(t *testing.T) {
 │ Region            │ us-east-1                                                                                   │
 │ CPU               │ 0.25 cores                                                                                  │
 │ Memory            │ 2 GB                                                                                        │
+│ Storage           │ 843.5 GB used                                                                               │
+│ Created           │ 2025-01-15 10:30:00 UTC                                                                     │
+│ Direct Endpoint   │ svc-12345.project.tsdb.cloud.timescale.com:5432                                             │
+│ Connection String │ postgresql://tsdbadmin@svc-12345.project.tsdb.cloud.timescale.com:5432/tsdb?sslmode=require │
+│ Console URL       │ https://console.cloud.tigerdata.com/projects/test-project-123/services/svc-12345/overview   │
+└───────────────────┴─────────────────────────────────────────────────────────────────────────────────────────────┘
+`,
+		},
+		{
+			name: "table output without metrics",
+			args: []string{"service", "get", "svc-12345"},
+			mock: setupGet(noMetrics),
+			wantStdout: `┌───────────────────┬─────────────────────────────────────────────────────────────────────────────────────────────┐
+│     PROPERTY      │                                            VALUE                                            │
+├───────────────────┼─────────────────────────────────────────────────────────────────────────────────────────────┤
+│ Service ID        │ svc-12345                                                                                   │
+│ Name              │ test-service                                                                                │
+│ Status            │ READY                                                                                       │
+│ Type              │ TIMESCALEDB                                                                                 │
+│ Region            │ us-east-1                                                                                   │
+│ CPU               │ 1 core                                                                                      │
+│ Memory            │ 4 GB                                                                                        │
 │ Created           │ 2025-01-15 10:30:00 UTC                                                                     │
 │ Direct Endpoint   │ svc-12345.project.tsdb.cloud.timescale.com:5432                                             │
 │ Connection String │ postgresql://tsdbadmin@svc-12345.project.tsdb.cloud.timescale.com:5432/tsdb?sslmode=require │
@@ -248,6 +268,7 @@ func TestServiceGetCmd(t *testing.T) {
 │ Region            │ us-east-1                                                                                   │
 │ CPU               │ shared                                                                                      │
 │ Memory            │ shared                                                                                      │
+│ Storage           │ 843.5 GB used                                                                               │
 │ Created           │ 2025-01-15 10:30:00 UTC                                                                     │
 │ Direct Endpoint   │ svc-12345.project.tsdb.cloud.timescale.com:5432                                             │
 │ Connection String │ postgresql://tsdbadmin@svc-12345.project.tsdb.cloud.timescale.com:5432/tsdb?sslmode=require │
@@ -261,6 +282,46 @@ func TestServiceGetCmd(t *testing.T) {
 			name: "json output omits password",
 			args: []string{"service", "get", "svc-12345", "-o", "json"},
 			mock: setupGet(withInitialPassword),
+			wantStdout: `{
+  "created": "2025-01-15T10:30:00Z",
+  "endpoint": {
+    "host": "svc-12345.project.tsdb.cloud.timescale.com",
+    "port": 5432
+  },
+  "metrics": {
+    "cpu_millicores": 1200,
+    "memory_mb": 3072,
+    "milli_cpu": 1200,
+    "storage_mb": 863744
+  },
+  "name": "test-service",
+  "project_id": "test-project-123",
+  "region_code": "us-east-1",
+  "resources": [
+    {
+      "id": "resource-1",
+      "spec": {
+        "cpu_millis": 1000,
+        "memory_gbs": 4
+      }
+    }
+  ],
+  "service_id": "svc-12345",
+  "service_type": "TIMESCALEDB",
+  "status": "READY",
+  "role": "tsdbadmin",
+  "host": "svc-12345.project.tsdb.cloud.timescale.com",
+  "port": 5432,
+  "database": "tsdb",
+  "connection_string": "postgresql://tsdbadmin@svc-12345.project.tsdb.cloud.timescale.com:5432/tsdb?sslmode=require",
+  "console_url": "https://console.cloud.tigerdata.com/projects/test-project-123/services/svc-12345/overview"
+}
+`,
+		},
+		{
+			name: "json output without metrics",
+			args: []string{"service", "get", "svc-12345", "-o", "json"},
+			mock: setupGet(noMetrics),
 			wantStdout: `{
   "created": "2025-01-15T10:30:00Z",
   "endpoint": {
@@ -296,6 +357,38 @@ func TestServiceGetCmd(t *testing.T) {
 			name: "yaml output",
 			args: []string{"service", "get", "svc-12345", "-o", "yaml"},
 			mock: setupGet(sampleService()),
+			wantStdout: `connection_string: postgresql://tsdbadmin@svc-12345.project.tsdb.cloud.timescale.com:5432/tsdb?sslmode=require
+console_url: https://console.cloud.tigerdata.com/projects/test-project-123/services/svc-12345/overview
+created: "2025-01-15T10:30:00Z"
+database: tsdb
+endpoint:
+  host: svc-12345.project.tsdb.cloud.timescale.com
+  port: 5432
+host: svc-12345.project.tsdb.cloud.timescale.com
+metrics:
+  cpu_millicores: 1200
+  memory_mb: 3072
+  milli_cpu: 1200
+  storage_mb: 863744
+name: test-service
+port: 5432
+project_id: test-project-123
+region_code: us-east-1
+resources:
+  - id: resource-1
+    spec:
+      cpu_millis: 1000
+      memory_gbs: 4
+role: tsdbadmin
+service_id: svc-12345
+service_type: TIMESCALEDB
+status: READY
+`,
+		},
+		{
+			name: "yaml output without metrics",
+			args: []string{"service", "get", "svc-12345", "-o", "yaml"},
+			mock: setupGet(noMetrics),
 			wantStdout: `connection_string: postgresql://tsdbadmin@svc-12345.project.tsdb.cloud.timescale.com:5432/tsdb?sslmode=require
 console_url: https://console.cloud.tigerdata.com/projects/test-project-123/services/svc-12345/overview
 created: "2025-01-15T10:30:00Z"
@@ -340,6 +433,7 @@ status: READY
 │ CPU               │ 1 core                                                                                      │
 │ Memory            │ 4 GB                                                                                        │
 │ IOPS              │ 6000                                                                                        │
+│ Storage           │ 843.5 GB used                                                                               │
 │ Branches          │ 2                                                                                           │
 │ Created           │ 2025-01-15 10:30:00 UTC                                                                     │
 │ Direct Endpoint   │ svc-12345.project.tsdb.cloud.timescale.com:5432                                             │
@@ -359,7 +453,12 @@ status: READY
     "host": "svc-12345.project.tsdb.cloud.timescale.com",
     "port": 5432
   },
-  "metrics": null,
+  "metrics": {
+    "cpu_millicores": 1200,
+    "memory_mb": 3072,
+    "milli_cpu": 1200,
+    "storage_mb": 863744
+  },
   "name": "test-service",
   "platform": "FLUID",
   "project_id": "test-project-123",
@@ -401,7 +500,11 @@ endpoint:
   host: svc-12345.project.tsdb.cloud.timescale.com
   port: 5432
 host: svc-12345.project.tsdb.cloud.timescale.com
-metrics: null
+metrics:
+  cpu_millicores: 1200
+  memory_mb: 3072
+  milli_cpu: 1200
+  storage_mb: 863744
 name: test-service
 platform: FLUID
 port: 5432
@@ -474,6 +577,7 @@ status: READY
 │ Region            │ us-east-1                                                                                                   │
 │ CPU               │ 1 core                                                                                                      │
 │ Memory            │ 4 GB                                                                                                        │
+│ Storage           │ 843.5 GB used                                                                                               │
 │ Created           │ 2025-01-15 10:30:00 UTC                                                                                     │
 │ Direct Endpoint   │ svc-12345.project.tsdb.cloud.timescale.com:5432                                                             │
 │ Password          │ super-secret-pw                                                                                             │
@@ -504,6 +608,7 @@ status: READY
 │ Region      │ us-east-1                                                                                 │
 │ CPU         │ 1 core                                                                                    │
 │ Memory      │ 4 GB                                                                                      │
+│ Storage     │ 843.5 GB used                                                                             │
 │ Created     │ 2025-01-15 10:30:00 UTC                                                                   │
 │ Console URL │ https://console.cloud.tigerdata.com/projects/test-project-123/services/svc-12345/overview │
 └─────────────┴───────────────────────────────────────────────────────────────────────────────────────────┘
@@ -531,6 +636,7 @@ status: READY
 │ Region      │ us-east-1                                                                                 │
 │ CPU         │ 1 core                                                                                    │
 │ Memory      │ 4 GB                                                                                      │
+│ Storage     │ 843.5 GB used                                                                             │
 │ Created     │ 2025-01-15 10:30:00 UTC                                                                   │
 │ Console URL │ https://console.cloud.tigerdata.com/projects/test-project-123/services/svc-12345/overview │
 └─────────────┴───────────────────────────────────────────────────────────────────────────────────────────┘
