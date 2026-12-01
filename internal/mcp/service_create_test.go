@@ -65,6 +65,7 @@ func TestServiceCreateTool(t *testing.T) {
 		"created":           "2025-01-15T09:30:00Z",
 		"environment":       "DEV",
 		"direct_endpoint":   "e6ue9697jf.abc.tsdb.cloud.timescale.com:5432",
+		"storage":           "843.5 GB",
 		"replicas":          float64(0),
 		"connection_string": "postgresql://tsdbadmin@e6ue9697jf.abc.tsdb.cloud.timescale.com:5432/tsdb?sslmode=require",
 	}

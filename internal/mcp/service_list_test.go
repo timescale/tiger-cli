@@ -24,13 +24,12 @@ func TestServiceListTool(t *testing.T) {
 
 	// One service per conversion branch: whole cores with an untagged (DEV)
 	// service, fractional cores with a PROD tag, a free tier service whose null
-	// CPU and memory read as "shared", and a service with no resources at all.
-	// The first carries IOPS and storage usage.
+	// CPU and memory read as "shared", and a service with no resources or
+	// metrics at all. The first carries IOPS.
 	services := []api.Service{
 		sampleService(func(s *api.Service) {
 			s.Created = created
 			s.Resources = []api.Resource{{Spec: &api.ResourceSpec{CPUMillis: new(4000), MemoryGbs: new(16), Iops: new(6000)}}}
-			s.Metrics = &api.ServiceMetrics{CPUMillicores: new(1200), MemoryMb: new(3072), StorageMb: new(1229)}
 		}),
 		sampleService(func(s *api.Service) {
 			s.ServiceID = "u8me885b93"
@@ -51,6 +50,7 @@ func TestServiceListTool(t *testing.T) {
 			s.Name = "paused-service"
 			s.Status = api.DeployStatusPAUSED
 			s.Created = created
+			s.Metrics = nil
 		}),
 	}
 
@@ -66,7 +66,7 @@ func TestServiceListTool(t *testing.T) {
 				"created":     "2025-01-15T09:30:00Z",
 				"environment": "DEV",
 				"resources":   map[string]any{"cpu": "4 cores", "memory": "16 GB", "iops": float64(6000)},
-				"storage":     "1.2 GB",
+				"storage":     "843.5 GB",
 			},
 			map[string]any{
 				"id":          "u8me885b93",
@@ -78,6 +78,7 @@ func TestServiceListTool(t *testing.T) {
 				"created":     "2025-01-15T09:30:00Z",
 				"environment": "PROD",
 				"resources":   map[string]any{"cpu": "0.5 cores", "memory": "2 GB"},
+				"storage":     "843.5 GB",
 			},
 			map[string]any{
 				"id":          "fr33tier01",
@@ -89,6 +90,7 @@ func TestServiceListTool(t *testing.T) {
 				"created":     "2025-01-15T09:30:00Z",
 				"environment": "DEV",
 				"resources":   map[string]any{"cpu": "shared", "memory": "shared"},
+				"storage":     "843.5 GB",
 			},
 			map[string]any{
 				"id":          "pausedsvc1",
@@ -164,6 +166,7 @@ func TestServiceListTool(t *testing.T) {
 						"created":     "2025-01-15T09:30:00Z",
 						"environment": "DEV",
 						"resources":   map[string]any{"cpu": "2 cores", "memory": "16 GB", "iops": float64(12000)},
+						"storage":     "843.5 GB",
 					},
 				},
 			},

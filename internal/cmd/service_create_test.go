@@ -444,6 +444,7 @@ Service is being created. Use 'tiger service list' to check status.
 │ CPU               │ 1 core                                                                                      │
 │ Memory            │ 4 GB                                                                                        │
 │ IOPS              │ 12000                                                                                       │
+│ Storage           │ 843.5 GB used                                                                               │
 │ Created           │ 2025-01-15 10:30:00 UTC                                                                     │
 │ Direct Endpoint   │ svc-12345.project.tsdb.cloud.timescale.com:5432                                             │
 │ Connection String │ postgresql://tsdbadmin@svc-12345.project.tsdb.cloud.timescale.com:5432/tsdb?sslmode=require │
@@ -621,6 +622,7 @@ const sampleServiceCreateTable = `┌──────────────�
 │ CPU               │ 1 core                                                                                      │
 │ Memory            │ 4 GB                                                                                        │
 │ IOPS              │ 6000                                                                                        │
+│ Storage           │ 843.5 GB used                                                                               │
 │ Created           │ 2025-01-15 10:30:00 UTC                                                                     │
 │ Direct Endpoint   │ svc-12345.project.tsdb.cloud.timescale.com:5432                                             │
 │ Connection String │ postgresql://tsdbadmin@svc-12345.project.tsdb.cloud.timescale.com:5432/tsdb?sslmode=require │
@@ -641,6 +643,7 @@ const sampleServiceCreateQueuedTable = `┌────────────�
 │ CPU               │ 1 core                                                                                      │
 │ Memory            │ 4 GB                                                                                        │
 │ IOPS              │ 6000                                                                                        │
+│ Storage           │ 843.5 GB used                                                                               │
 │ Created           │ 2025-01-15 10:30:00 UTC                                                                     │
 │ Direct Endpoint   │ svc-12345.project.tsdb.cloud.timescale.com:5432                                             │
 │ Connection String │ postgresql://tsdbadmin@svc-12345.project.tsdb.cloud.timescale.com:5432/tsdb?sslmode=require │
@@ -653,6 +656,12 @@ const sampleServiceCreateJSON = `{
   "endpoint": {
     "host": "svc-12345.project.tsdb.cloud.timescale.com",
     "port": 5432
+  },
+  "metrics": {
+    "cpu_millicores": 1200,
+    "memory_mb": 3072,
+    "milli_cpu": 1200,
+    "storage_mb": 863744
   },
   "name": "test-service",
   "platform": "STANDARD",
@@ -688,6 +697,11 @@ endpoint:
   host: svc-12345.project.tsdb.cloud.timescale.com
   port: 5432
 host: svc-12345.project.tsdb.cloud.timescale.com
+metrics:
+  cpu_millicores: 1200
+  memory_mb: 3072
+  milli_cpu: 1200
+  storage_mb: 863744
 name: test-service
 platform: STANDARD
 port: 5432

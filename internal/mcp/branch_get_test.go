@@ -113,33 +113,17 @@ func TestBranchGetTool(t *testing.T) {
 			}()},
 		},
 		{
-			// Of the metrics, only the storage is returned.
-			name: "returns the storage",
+			// Of the metrics, only the storage is returned, so without them
+			// there's no storage.
+			name: "without metrics",
 			tool: toolBranchGet,
 			args: args,
-			mock: getBranch(sampleBranch(func(b *api.Branch) {
-				b.Metrics = &api.BranchMetrics{
-					CPUMillicores: new(120),
-					MemoryMb:      new(512),
-					StorageMb:     new(1229),
-				}
-			})),
+			mock: getBranch(sampleBranch(func(b *api.Branch) { b.Metrics = nil })),
 			wantOutput: map[string]any{"branch": func() map[string]any {
 				detail := withServiceName(sampleBranchDetail(api.DeployStatusREADY))
-				detail["storage"] = "1.2 GB"
+				delete(detail, "storage")
 				return detail
 			}()},
-		},
-		{
-			// The API doesn't report a branch's storage yet, so there's no
-			// storage until it does.
-			name: "metrics without storage",
-			tool: toolBranchGet,
-			args: args,
-			mock: getBranch(sampleBranch(func(b *api.Branch) {
-				b.Metrics = &api.BranchMetrics{CPUMillicores: new(120), MemoryMb: new(512)}
-			})),
-			wantOutput: map[string]any{"branch": withServiceName(sampleBranchDetail(api.DeployStatusREADY))},
 		},
 		{
 			// No port is guessed, so without one there's no endpoint to show
@@ -157,6 +141,7 @@ func TestBranchGetTool(t *testing.T) {
 				"creator":      map[string]any{"id": "42", "name": "Jane Doe", "email": "jane.doe@example.com"},
 				"created":      "2025-01-16T09:00:00Z",
 				"resources":    map[string]any{"cpu": "0.25 cores", "memory": "2 GB"},
+				"storage":      "1.2 GB",
 			}},
 		},
 		{
@@ -175,6 +160,7 @@ func TestBranchGetTool(t *testing.T) {
 				"creator":      map[string]any{"id": "42", "name": "Jane Doe", "email": "jane.doe@example.com"},
 				"created":      "2025-01-16T09:00:00Z",
 				"resources":    map[string]any{"cpu": "0.25 cores", "memory": "2 GB"},
+				"storage":      "1.2 GB",
 			}},
 		},
 		{

@@ -16,15 +16,12 @@ func TestBranchGetCmd(t *testing.T) {
 		expectResolveBranch(m, "br-12345", sampleBranch())
 		expectGetService(m, "svc-12345", sampleService(fluidPlatform))
 	}
-	getWithMetrics := func(m *mocks.MockClientWithResponsesInterface) {
-		expectResolveBranch(m, "br-12345", sampleBranch(func(b *api.Branch) {
-			b.Iops = new(16000)
-			b.Metrics = &api.BranchMetrics{
-				CPUMillicores: new(120),
-				MemoryMb:      new(512),
-				StorageMb:     new(1229),
-			}
-		}))
+	getWithIOPS := func(m *mocks.MockClientWithResponsesInterface) {
+		expectResolveBranch(m, "br-12345", sampleBranch(func(b *api.Branch) { b.Iops = new(16000) }))
+		expectGetService(m, "svc-12345", sampleService(fluidPlatform))
+	}
+	getNoMetrics := func(m *mocks.MockClientWithResponsesInterface) {
+		expectResolveBranch(m, "br-12345", sampleBranch(noMetrics))
 		expectGetService(m, "svc-12345", sampleService(fluidPlatform))
 	}
 
@@ -127,6 +124,7 @@ func TestBranchGetCmd(t *testing.T) {
 │ Status            │ READY                                                                                                                 │
 │ CPU               │ 0.25 cores                                                                                                            │
 │ Memory            │ 2 GB                                                                                                                  │
+│ Storage           │ 1.2 GB changed on this branch (billed)                                                                                │
 │ Created By        │ Jane Doe (jane.doe@example.com)                                                                                       │
 │ Created           │ 2025-01-16 09:00:00 UTC                                                                                               │
 │ Direct Endpoint   │ br-12345.test-project-123.branch.tsdb.cloud.timescale.com:36956                                                       │
@@ -154,6 +152,7 @@ func TestBranchGetCmd(t *testing.T) {
 │ Status         │ READY                                                                                                       │
 │ CPU            │ 0.25 cores                                                                                                  │
 │ Memory         │ 2 GB                                                                                                        │
+│ Storage        │ 1.2 GB changed on this branch (billed)                                                                      │
 │ Created By     │ Jane Doe (jane.doe@example.com)                                                                             │
 │ Created        │ 2025-01-16 09:00:00 UTC                                                                                     │
 │ Console URL    │ https://console.cloud.tigerdata.com/projects/test-project-123/services/svc-12345/branches/br-12345/overview │
@@ -179,6 +178,7 @@ func TestBranchGetCmd(t *testing.T) {
 │ Status         │ QUEUED                                                                                                      │
 │ CPU            │ 0.25 cores                                                                                                  │
 │ Memory         │ 2 GB                                                                                                        │
+│ Storage        │ 1.2 GB changed on this branch (billed)                                                                      │
 │ Created By     │ Jane Doe (jane.doe@example.com)                                                                             │
 │ Created        │ 2025-01-16 09:00:00 UTC                                                                                     │
 │ Console URL    │ https://console.cloud.tigerdata.com/projects/test-project-123/services/svc-12345/branches/br-12345/overview │
@@ -187,9 +187,9 @@ func TestBranchGetCmd(t *testing.T) {
 			wantStderr: "Warning: failed to get connection details: endpoint not available\n",
 		},
 		{
-			name: "table with metrics",
+			name: "table with IOPS",
 			args: []string{"branch", "get", "br-12345"},
-			mock: getWithMetrics,
+			mock: getWithIOPS,
 			wantStdout: `┌───────────────────┬─────────────────────────────────────────────────────────────────────────────────────────────────────────────┐
 │     PROPERTY      │                                                    VALUE                                                    │
 ├───────────────────┼─────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
@@ -210,17 +210,10 @@ func TestBranchGetCmd(t *testing.T) {
 `,
 		},
 		{
-			// The API doesn't report a branch's storage yet, so there's no row
-			// for it until it does.
-			name: "table with metrics but no storage",
-			args: []string{"branch", "get", "br-12345"},
-			mock: func(m *mocks.MockClientWithResponsesInterface) {
-				expectResolveBranch(m, "br-12345", sampleBranch(func(b *api.Branch) {
-					b.Metrics = &api.BranchMetrics{CPUMillicores: new(120), MemoryMb: new(512)}
-				}))
-				expectGetService(m, "svc-12345", sampleService(fluidPlatform))
-			},
-			wantStdout: sampleBranchTable,
+			name:       "table without metrics",
+			args:       []string{"branch", "get", "br-12345"},
+			mock:       getNoMetrics,
+			wantStdout: sampleBranchTableNoMetrics,
 		},
 		{
 			// The API leaves the creator out when the user is no longer known,
@@ -268,6 +261,11 @@ func TestBranchGetCmd(t *testing.T) {
   },
   "id": "br-12345",
   "memory_gbs": 2,
+  "metrics": {
+    "cpu_millicores": 120,
+    "memory_mb": 512,
+    "storage_mb": 1229
+  },
   "name": "test-branch",
   "project_id": "test-project-123",
   "service_id": "svc-12345",
@@ -304,6 +302,11 @@ func TestBranchGetCmd(t *testing.T) {
   },
   "id": "br-12345",
   "memory_gbs": 2,
+  "metrics": {
+    "cpu_millicores": 120,
+    "memory_mb": 512,
+    "storage_mb": 1229
+  },
   "name": "test-branch",
   "project_id": "test-project-123",
   "service_id": "svc-12345",
@@ -319,9 +322,9 @@ func TestBranchGetCmd(t *testing.T) {
 `,
 		},
 		{
-			name: "json with metrics",
+			name: "json with IOPS",
 			args: []string{"branch", "get", "br-12345", "-o", "json"},
-			mock: getWithMetrics,
+			mock: getWithIOPS,
 			wantStdout: `{
   "cpu_millis": 250,
   "created": "2025-01-16T09:00:00Z",
@@ -357,6 +360,12 @@ func TestBranchGetCmd(t *testing.T) {
 `,
 		},
 		{
+			name:       "json without metrics",
+			args:       []string{"branch", "get", "br-12345", "-o", "json"},
+			mock:       getNoMetrics,
+			wantStdout: sampleBranchJSONNoMetrics,
+		},
+		{
 			name: "json without a creator",
 			args: []string{"branch", "get", "br-12345", "-o", "json"},
 			mock: func(m *mocks.MockClientWithResponsesInterface) {
@@ -370,6 +379,12 @@ func TestBranchGetCmd(t *testing.T) {
 			args:       []string{"branch", "get", "br-12345", "-o", "yaml"},
 			mock:       getSample,
 			wantStdout: sampleBranchYAML,
+		},
+		{
+			name:       "yaml without metrics",
+			args:       []string{"branch", "get", "br-12345", "-o", "yaml"},
+			mock:       getNoMetrics,
+			wantStdout: sampleBranchYAMLNoMetrics,
 		},
 		{
 			name: "yaml without a creator",
