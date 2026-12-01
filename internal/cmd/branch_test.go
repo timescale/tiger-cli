@@ -60,13 +60,15 @@ func withExperimental() runOption {
 // Use overrides to customize specific fields.
 func sampleBranch(overrides ...func(*api.Branch)) api.Branch {
 	branch := api.Branch{
-		ID:        "br-12345",
-		ProjectID: testProjectID,
-		ServiceID: "svc-12345",
-		Name:      "test-branch",
-		Status:    api.DeployStatusREADY,
-		CPUMillis: 250,
-		MemoryGbs: 2,
+		ID:            "br-12345",
+		ProjectID:     testProjectID,
+		ServiceID:     "svc-12345",
+		Name:          "test-branch",
+		Status:        api.DeployStatusREADY,
+		CPUMillicores: 250,
+		CPUMillis:     250,
+		MemoryGB:      2,
+		MemoryGbs:     2,
 		Creator: &api.BranchCreator{
 			ID:    "42",
 			Name:  "Jane Doe",
@@ -148,7 +150,7 @@ const (
 └───────────────────┴─────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
 `
 	sampleBranchJSON = `{
-  "cpu_millis": 250,
+  "cpu_millicores": 250,
   "created": "2025-01-16T09:00:00Z",
   "creator": {
     "email": "jane.doe@example.com",
@@ -160,7 +162,7 @@ const (
     "port": 36956
   },
   "id": "br-12345",
-  "memory_gbs": 2,
+  "memory_gb": 2,
   "metrics": {
     "cpu_millicores": 120,
     "memory_mb": 512,
@@ -181,7 +183,7 @@ const (
 `
 	sampleBranchYAML = `connection_string: postgresql://tsdbadmin@br-12345.test-project-123.branch.tsdb.cloud.timescale.com:36956/tsdb?sslmode=require
 console_url: https://console.cloud.tigerdata.com/projects/test-project-123/services/svc-12345/branches/br-12345/overview
-cpu_millis: 250
+cpu_millicores: 250
 created: "2025-01-16T09:00:00Z"
 creator:
   email: jane.doe@example.com
@@ -193,7 +195,7 @@ endpoint:
   port: 36956
 host: br-12345.test-project-123.branch.tsdb.cloud.timescale.com
 id: br-12345
-memory_gbs: 2
+memory_gb: 2
 metrics:
   cpu_millicores: 120
   memory_mb: 512

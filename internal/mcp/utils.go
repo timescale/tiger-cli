@@ -476,8 +476,8 @@ func (s *Server) convertToBranchDetail(cfg *config.Config, branch api.Branch, wi
 		Status:    string(branch.Status),
 		Created:   branch.Created.Format("2006-01-02T15:04:05Z"),
 		Resources: &ResourceInfo{
-			CPU:    common.FormatCPUCoresWithUnit(branch.CPUMillis),
-			Memory: fmt.Sprintf("%d GB", branch.MemoryGbs),
+			CPU:    common.FormatCPUCoresWithUnit(branch.CPUMillicores),
+			Memory: fmt.Sprintf("%d GB", branch.MemoryGB),
 			IOPS:   util.Deref(branch.Iops),
 		},
 	}

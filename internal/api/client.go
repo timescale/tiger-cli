@@ -1013,6 +1013,13 @@ type ClientInterface interface {
 	// Corresponds with DELETE /projects/{project_id}/services/{service_id}/replicaSets/{replica_set_id} (the `DeleteReplicaSet` operationId).
 	DeleteReplicaSet(ctx context.Context, projectID ProjectID, serviceID ServiceID, replicaSetID ReplicaSetID, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// GetReplicaSet Get a Read Replica Set
+	//
+	// Retrieves the details of a specific read replica set by its ID.
+	//
+	// Corresponds with GET /projects/{project_id}/services/{service_id}/replicaSets/{replica_set_id} (the `GetReplicaSet` operationId).
+	GetReplicaSet(ctx context.Context, projectID ProjectID, serviceID ServiceID, replicaSetID ReplicaSetID, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// DisableReplicaPooler Disable Connection Pooler for a Read Replica
 	//
 	// Deactivates the connection pooler for a specific read replica set.
@@ -2971,6 +2978,23 @@ func (c *Client) CreateReplicaSet(ctx context.Context, projectID ProjectID, serv
 // Corresponds with DELETE /projects/{project_id}/services/{service_id}/replicaSets/{replica_set_id} (the `DeleteReplicaSet` operationId).
 func (c *Client) DeleteReplicaSet(ctx context.Context, projectID ProjectID, serviceID ServiceID, replicaSetID ReplicaSetID, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewDeleteReplicaSetRequest(c.Server, projectID, serviceID, replicaSetID)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GetReplicaSet Get a Read Replica Set
+//
+// Retrieves the details of a specific read replica set by its ID.
+//
+// Corresponds with GET /projects/{project_id}/services/{service_id}/replicaSets/{replica_set_id} (the `GetReplicaSet` operationId).
+func (c *Client) GetReplicaSet(ctx context.Context, projectID ProjectID, serviceID ServiceID, replicaSetID ReplicaSetID, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetReplicaSetRequest(c.Server, projectID, serviceID, replicaSetID)
 	if err != nil {
 		return nil, err
 	}
@@ -6302,6 +6326,54 @@ func NewDeleteReplicaSetRequest(server string, projectID ProjectID, serviceID Se
 	return req, nil
 }
 
+// NewGetReplicaSetRequest constructs an http.Request for the GetReplicaSet method
+func NewGetReplicaSetRequest(server string, projectID ProjectID, serviceID ServiceID, replicaSetID ReplicaSetID) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "project_id", projectID, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "service_id", serviceID, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam2 string
+
+	pathParam2, err = runtime.StyleParamWithOptions("simple", false, "replica_set_id", replicaSetID, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := "/projects/" + pathParam0 + "/services/" + pathParam1 + "/replicaSets/" + pathParam2
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
 // NewDisableReplicaPoolerRequest constructs an http.Request for the DisableReplicaPooler method
 func NewDisableReplicaPoolerRequest(server string, projectID ProjectID, serviceID ServiceID, replicaSetID ReplicaSetID) (*http.Request, error) {
 	var err error
@@ -8257,6 +8329,15 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with DELETE /projects/{project_id}/services/{service_id}/replicaSets/{replica_set_id} (the `DeleteReplicaSet` operationId).
 	DeleteReplicaSetWithResponse(ctx context.Context, projectID ProjectID, serviceID ServiceID, replicaSetID ReplicaSetID, reqEditors ...RequestEditorFn) (*DeleteReplicaSetResponse, error)
 
+	// GetReplicaSetWithResponse Get a Read Replica Set
+	//
+	// Retrieves the details of a specific read replica set by its ID.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /projects/{project_id}/services/{service_id}/replicaSets/{replica_set_id} (the `GetReplicaSet` operationId).
+	GetReplicaSetWithResponse(ctx context.Context, projectID ProjectID, serviceID ServiceID, replicaSetID ReplicaSetID, reqEditors ...RequestEditorFn) (*GetReplicaSetResponse, error)
+
 	// DisableReplicaPoolerWithResponse Disable Connection Pooler for a Read Replica
 	//
 	// Deactivates the connection pooler for a specific read replica set.
@@ -9631,13 +9712,13 @@ type AttachServiceToVPCResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	// JSON202 the response for an HTTP 202 `application/json` response
-	JSON202 *SuccessMessage
+	JSON202 *ServiceActionResponse
 	// JSON4XX the response for an HTTP 4XX `application/json` response
 	JSON4XX *ClientError
 }
 
 // GetJSON202 returns the response for an HTTP 202 `application/json` response
-func (r AttachServiceToVPCResponse) GetJSON202() *SuccessMessage {
+func (r AttachServiceToVPCResponse) GetJSON202() *ServiceActionResponse {
 	return r.JSON202
 }
 
@@ -10522,13 +10603,13 @@ type DetachServiceFromVPCResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	// JSON202 the response for an HTTP 202 `application/json` response
-	JSON202 *SuccessMessage
+	JSON202 *ServiceActionResponse
 	// JSON4XX the response for an HTTP 4XX `application/json` response
 	JSON4XX *ClientError
 }
 
 // GetJSON202 returns the response for an HTTP 202 `application/json` response
-func (r DetachServiceFromVPCResponse) GetJSON202() *SuccessMessage {
+func (r DetachServiceFromVPCResponse) GetJSON202() *ServiceActionResponse {
 	return r.JSON202
 }
 
@@ -10570,13 +10651,13 @@ type DisablePoolerResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	// JSON200 the response for an HTTP 200 `application/json` response
-	JSON200 *SuccessMessage
+	JSON200 *ServiceActionResponse
 	// JSON4XX the response for an HTTP 4XX `application/json` response
 	JSON4XX *ClientError
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
-func (r DisablePoolerResponse) GetJSON200() *SuccessMessage {
+func (r DisablePoolerResponse) GetJSON200() *ServiceActionResponse {
 	return r.JSON200
 }
 
@@ -10666,13 +10747,13 @@ type EnablePoolerResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	// JSON200 the response for an HTTP 200 `application/json` response
-	JSON200 *SuccessMessage
+	JSON200 *ServiceActionResponse
 	// JSON4XX the response for an HTTP 4XX `application/json` response
 	JSON4XX *ClientError
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
-func (r EnablePoolerResponse) GetJSON200() *SuccessMessage {
+func (r EnablePoolerResponse) GetJSON200() *ServiceActionResponse {
 	return r.JSON200
 }
 
@@ -11135,17 +11216,65 @@ func (r DeleteReplicaSetResponse) ContentType() string {
 	return ""
 }
 
-type DisableReplicaPoolerResponse struct {
+type GetReplicaSetResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	// JSON200 the response for an HTTP 200 `application/json` response
-	JSON200 *SuccessMessage
+	JSON200 *ReadReplicaSet
 	// JSON4XX the response for an HTTP 4XX `application/json` response
 	JSON4XX *ClientError
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
-func (r DisableReplicaPoolerResponse) GetJSON200() *SuccessMessage {
+func (r GetReplicaSetResponse) GetJSON200() *ReadReplicaSet {
+	return r.JSON200
+}
+
+// GetJSON4XX returns the response for an HTTP 4XX `application/json` response
+func (r GetReplicaSetResponse) GetJSON4XX() *ClientError {
+	return r.JSON4XX
+}
+
+// GetBody returns the raw response body bytes
+func (r GetReplicaSetResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GetReplicaSetResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetReplicaSetResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetReplicaSetResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type DisableReplicaPoolerResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *ReadReplicaSetActionResponse
+	// JSON4XX the response for an HTTP 4XX `application/json` response
+	JSON4XX *ClientError
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r DisableReplicaPoolerResponse) GetJSON200() *ReadReplicaSetActionResponse {
 	return r.JSON200
 }
 
@@ -11187,13 +11316,13 @@ type EnableReplicaPoolerResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	// JSON200 the response for an HTTP 200 `application/json` response
-	JSON200 *SuccessMessage
+	JSON200 *ReadReplicaSetActionResponse
 	// JSON4XX the response for an HTTP 4XX `application/json` response
 	JSON4XX *ClientError
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
-func (r EnableReplicaPoolerResponse) GetJSON200() *SuccessMessage {
+func (r EnableReplicaPoolerResponse) GetJSON200() *ReadReplicaSetActionResponse {
 	return r.JSON200
 }
 
@@ -11235,13 +11364,13 @@ type ResizeReplicaSetResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	// JSON202 the response for an HTTP 202 `application/json` response
-	JSON202 *SuccessMessage
+	JSON202 *ReadReplicaSetActionResponse
 	// JSON4XX the response for an HTTP 4XX `application/json` response
 	JSON4XX *ClientError
 }
 
 // GetJSON202 returns the response for an HTTP 202 `application/json` response
-func (r ResizeReplicaSetResponse) GetJSON202() *SuccessMessage {
+func (r ResizeReplicaSetResponse) GetJSON202() *ReadReplicaSetActionResponse {
 	return r.JSON202
 }
 
@@ -11283,13 +11412,13 @@ type SetReplicaEnvironmentResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	// JSON200 the response for an HTTP 200 `application/json` response
-	JSON200 *SuccessMessage
+	JSON200 *ReadReplicaSetActionResponse
 	// JSON4XX the response for an HTTP 4XX `application/json` response
 	JSON4XX *ClientError
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
-func (r SetReplicaEnvironmentResponse) GetJSON200() *SuccessMessage {
+func (r SetReplicaEnvironmentResponse) GetJSON200() *ReadReplicaSetActionResponse {
 	return r.JSON200
 }
 
@@ -11379,13 +11508,13 @@ type SetEnvironmentResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	// JSON200 the response for an HTTP 200 `application/json` response
-	JSON200 *SuccessMessage
+	JSON200 *ServiceActionResponse
 	// JSON4XX the response for an HTTP 4XX `application/json` response
 	JSON4XX *ClientError
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
-func (r SetEnvironmentResponse) GetJSON200() *SuccessMessage {
+func (r SetEnvironmentResponse) GetJSON200() *ServiceActionResponse {
 	return r.JSON200
 }
 
@@ -11982,13 +12111,13 @@ type RenameVPCResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	// JSON200 the response for an HTTP 200 `application/json` response
-	JSON200 *SuccessMessage
+	JSON200 *VPCActionResponse
 	// JSON4XX the response for an HTTP 4XX `application/json` response
 	JSON4XX *ClientError
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
-func (r RenameVPCResponse) GetJSON200() *SuccessMessage {
+func (r RenameVPCResponse) GetJSON200() *VPCActionResponse {
 	return r.JSON200
 }
 
@@ -13499,6 +13628,21 @@ func (c *ClientWithResponses) DeleteReplicaSetWithResponse(ctx context.Context, 
 	return ParseDeleteReplicaSetResponse(rsp)
 }
 
+// GetReplicaSetWithResponse Get a Read Replica Set
+//
+// Retrieves the details of a specific read replica set by its ID.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /projects/{project_id}/services/{service_id}/replicaSets/{replica_set_id} (the `GetReplicaSet` operationId).
+func (c *ClientWithResponses) GetReplicaSetWithResponse(ctx context.Context, projectID ProjectID, serviceID ServiceID, replicaSetID ReplicaSetID, reqEditors ...RequestEditorFn) (*GetReplicaSetResponse, error) {
+	rsp, err := c.GetReplicaSet(ctx, projectID, serviceID, replicaSetID, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetReplicaSetResponse(rsp)
+}
+
 // DisableReplicaPoolerWithResponse Disable Connection Pooler for a Read Replica
 //
 // Deactivates the connection pooler for a specific read replica set.
@@ -14706,7 +14850,7 @@ func ParseAttachServiceToVPCResponse(rsp *http.Response) (*AttachServiceToVPCRes
 
 	switch {
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 202:
-		var dest SuccessMessage
+		var dest ServiceActionResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -15321,7 +15465,7 @@ func ParseDetachServiceFromVPCResponse(rsp *http.Response) (*DetachServiceFromVP
 
 	switch {
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 202:
-		var dest SuccessMessage
+		var dest ServiceActionResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -15354,7 +15498,7 @@ func ParseDisablePoolerResponse(rsp *http.Response) (*DisablePoolerResponse, err
 
 	switch {
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest SuccessMessage
+		var dest ServiceActionResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -15420,7 +15564,7 @@ func ParseEnablePoolerResponse(rsp *http.Response) (*EnablePoolerResponse, error
 
 	switch {
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest SuccessMessage
+		var dest ServiceActionResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -15731,6 +15875,39 @@ func ParseDeleteReplicaSetResponse(rsp *http.Response) (*DeleteReplicaSetRespons
 	return response, nil
 }
 
+// ParseGetReplicaSetResponse parses an HTTP response from a GetReplicaSetWithResponse call
+func ParseGetReplicaSetResponse(rsp *http.Response) (*GetReplicaSetResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetReplicaSetResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest ReadReplicaSet
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode/100 == 4:
+		var dest ClientError
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON4XX = &dest
+
+	}
+
+	return response, nil
+}
+
 // ParseDisableReplicaPoolerResponse parses an HTTP response from a DisableReplicaPoolerWithResponse call
 func ParseDisableReplicaPoolerResponse(rsp *http.Response) (*DisableReplicaPoolerResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
@@ -15746,7 +15923,7 @@ func ParseDisableReplicaPoolerResponse(rsp *http.Response) (*DisableReplicaPoole
 
 	switch {
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest SuccessMessage
+		var dest ReadReplicaSetActionResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -15779,7 +15956,7 @@ func ParseEnableReplicaPoolerResponse(rsp *http.Response) (*EnableReplicaPoolerR
 
 	switch {
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest SuccessMessage
+		var dest ReadReplicaSetActionResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -15812,7 +15989,7 @@ func ParseResizeReplicaSetResponse(rsp *http.Response) (*ResizeReplicaSetRespons
 
 	switch {
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 202:
-		var dest SuccessMessage
+		var dest ReadReplicaSetActionResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -15845,7 +16022,7 @@ func ParseSetReplicaEnvironmentResponse(rsp *http.Response) (*SetReplicaEnvironm
 
 	switch {
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest SuccessMessage
+		var dest ReadReplicaSetActionResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -15911,7 +16088,7 @@ func ParseSetEnvironmentResponse(rsp *http.Response) (*SetEnvironmentResponse, e
 
 	switch {
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest SuccessMessage
+		var dest ServiceActionResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -16328,7 +16505,7 @@ func ParseRenameVPCResponse(rsp *http.Response) (*RenameVPCResponse, error) {
 
 	switch {
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest SuccessMessage
+		var dest VPCActionResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}

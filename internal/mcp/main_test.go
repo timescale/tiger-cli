@@ -594,13 +594,15 @@ func expectTaggedService(tag string, calls int) func(*mocks.MockClientWithRespon
 // Use overrides to customize specific fields.
 func sampleBranch(overrides ...func(*api.Branch)) api.Branch {
 	branch := api.Branch{
-		ID:        "br4nch1d9x",
-		ProjectID: testProjectID,
-		ServiceID: "e6ue9697jf",
-		Name:      "test-branch",
-		Status:    api.DeployStatusREADY,
-		CPUMillis: 250,
-		MemoryGbs: 2,
+		ID:            "br4nch1d9x",
+		ProjectID:     testProjectID,
+		ServiceID:     "e6ue9697jf",
+		Name:          "test-branch",
+		Status:        api.DeployStatusREADY,
+		CPUMillicores: 250,
+		CPUMillis:     250,
+		MemoryGB:      2,
+		MemoryGbs:     2,
 		Creator: &api.BranchCreator{
 			ID:    "42",
 			Name:  "Jane Doe",
