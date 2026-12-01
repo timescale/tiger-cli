@@ -17,7 +17,9 @@ func TestBranchResizeCmd(t *testing.T) {
 		return func(m *mocks.MockClientWithResponsesInterface) {
 			expectResolveBranch(m, "br-12345", sampleBranch())
 			branch := sampleBranch(branchStatus(api.DeployStatusCONFIGURING), func(b *api.Branch) {
+				b.CPUMillicores = cpuMillis
 				b.CPUMillis = cpuMillis
+				b.MemoryGb = memoryGBs
 				b.MemoryGbs = memoryGBs
 				b.Iops = new(iops)
 			})
@@ -28,7 +30,7 @@ func TestBranchResizeCmd(t *testing.T) {
 				}, nil)
 		}
 	}
-	req2000 := api.BranchResizeInput{CPUMillis: new("2000"), MemoryGbs: new("16")}
+	req2000 := api.BranchResizeInput{CPUMillicores: new(2000), MemoryGb: new(16)}
 	acceptedStderr := "Resizing branch 'test-branch' (br-12345) to 2 CPU/16 GB, 6000 IOPS.\n" +
 		"The resize is in progress and may take several minutes to complete.\n"
 
@@ -107,7 +109,7 @@ func TestBranchResizeCmd(t *testing.T) {
 			name: "cpu and iops",
 			args: []string{"branch", "resize", "br-12345", "--cpu", "2", "--iops", "16000"},
 			opts: []runOption{withExperimental()},
-			mock: setupResize(api.BranchResizeInput{CPUMillis: new("2000"), MemoryGbs: new("16"), Iops: new(16000)}, 2000, 16, 16000),
+			mock: setupResize(api.BranchResizeInput{CPUMillicores: new(2000), MemoryGb: new(16), Iops: new(16000)}, 2000, 16, 16000),
 			wantStderr: "Resizing branch 'test-branch' (br-12345) to 2 CPU/16 GB, 16000 IOPS.\n" +
 				"The resize is in progress and may take several minutes to complete.\n",
 		},
@@ -121,7 +123,9 @@ func TestBranchResizeCmd(t *testing.T) {
 					Return(&api.ResizeBranchResponse{
 						HTTPResponse: httpResponse(http.StatusAccepted),
 						JSON202: new(sampleBranch(func(b *api.Branch) {
+							b.CPUMillicores = 2000
 							b.CPUMillis = 2000
+							b.MemoryGb = 16
 							b.MemoryGbs = 16
 						})),
 					}, nil)
@@ -141,7 +145,7 @@ func TestBranchResizeCmd(t *testing.T) {
 			name: "fractional cores",
 			args: []string{"branch", "resize", "br-12345", "--cpu", "0.25"},
 			opts: []runOption{withExperimental()},
-			mock: setupResize(api.BranchResizeInput{CPUMillis: new("250"), MemoryGbs: new("2")}, 250, 2, 3000),
+			mock: setupResize(api.BranchResizeInput{CPUMillicores: new(250), MemoryGb: new(2)}, 250, 2, 3000),
 			wantStderr: "Resizing branch 'test-branch' (br-12345) to 0.25 CPU/2 GB, 3000 IOPS.\n" +
 				"The resize is in progress and may take several minutes to complete.\n",
 		},

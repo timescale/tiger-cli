@@ -12,11 +12,13 @@ import (
 func TestBranchResizeTool(t *testing.T) {
 	experimental := withExperimental()
 	args := map[string]any{"branch_id": "br4nch1d9x", "cpu_memory": "2 CPU/16 GB"}
-	req := api.BranchResizeInput{CPUMillis: new("2000"), MemoryGbs: new("16")}
+	req := api.BranchResizeInput{CPUMillicores: new(2000), MemoryGb: new(16)}
 	// The resized branch, as the API reports it once the new spec is applied.
 	resized := func() api.Branch {
 		return sampleBranch(func(b *api.Branch) {
+			b.CPUMillicores = 2000
 			b.CPUMillis = 2000
+			b.MemoryGb = 16
 			b.MemoryGbs = 16
 		})
 	}
