@@ -1202,6 +1202,26 @@ func (mr *MockClientInterfaceMockRecorder) GetProjects(ctx any, reqEditors ...an
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetProjects", reflect.TypeOf((*MockClientInterface)(nil).GetProjects), varargs...)
 }
 
+// GetReplicaSet mocks base method.
+func (m *MockClientInterface) GetReplicaSet(ctx context.Context, projectID api.ProjectID, serviceID api.ServiceID, replicaSetID api.ReplicaSetID, reqEditors ...api.RequestEditorFn) (*http.Response, error) {
+	m.ctrl.T.Helper()
+	varargs := []any{ctx, projectID, serviceID, replicaSetID}
+	for _, a := range reqEditors {
+		varargs = append(varargs, a)
+	}
+	ret := m.ctrl.Call(m, "GetReplicaSet", varargs...)
+	ret0, _ := ret[0].(*http.Response)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// GetReplicaSet indicates an expected call of GetReplicaSet.
+func (mr *MockClientInterfaceMockRecorder) GetReplicaSet(ctx, projectID, serviceID, replicaSetID any, reqEditors ...any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	varargs := append([]any{ctx, projectID, serviceID, replicaSetID}, reqEditors...)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetReplicaSet", reflect.TypeOf((*MockClientInterface)(nil).GetReplicaSet), varargs...)
+}
+
 // GetReplicaSets mocks base method.
 func (m *MockClientInterface) GetReplicaSets(ctx context.Context, projectID api.ProjectID, serviceID api.ServiceID, reqEditors ...api.RequestEditorFn) (*http.Response, error) {
 	m.ctrl.T.Helper()
@@ -3404,6 +3424,26 @@ func (mr *MockClientWithResponsesInterfaceMockRecorder) GetProjectsWithResponse(
 	mr.mock.ctrl.T.Helper()
 	varargs := append([]any{ctx}, reqEditors...)
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetProjectsWithResponse", reflect.TypeOf((*MockClientWithResponsesInterface)(nil).GetProjectsWithResponse), varargs...)
+}
+
+// GetReplicaSetWithResponse mocks base method.
+func (m *MockClientWithResponsesInterface) GetReplicaSetWithResponse(ctx context.Context, projectID api.ProjectID, serviceID api.ServiceID, replicaSetID api.ReplicaSetID, reqEditors ...api.RequestEditorFn) (*api.GetReplicaSetResponse, error) {
+	m.ctrl.T.Helper()
+	varargs := []any{ctx, projectID, serviceID, replicaSetID}
+	for _, a := range reqEditors {
+		varargs = append(varargs, a)
+	}
+	ret := m.ctrl.Call(m, "GetReplicaSetWithResponse", varargs...)
+	ret0, _ := ret[0].(*api.GetReplicaSetResponse)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// GetReplicaSetWithResponse indicates an expected call of GetReplicaSetWithResponse.
+func (mr *MockClientWithResponsesInterfaceMockRecorder) GetReplicaSetWithResponse(ctx, projectID, serviceID, replicaSetID any, reqEditors ...any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	varargs := append([]any{ctx, projectID, serviceID, replicaSetID}, reqEditors...)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetReplicaSetWithResponse", reflect.TypeOf((*MockClientWithResponsesInterface)(nil).GetReplicaSetWithResponse), varargs...)
 }
 
 // GetReplicaSetsWithResponse mocks base method.

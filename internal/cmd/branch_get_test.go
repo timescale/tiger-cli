@@ -263,6 +263,7 @@ func TestBranchGetCmd(t *testing.T) {
 			opts: []runOption{withExperimental(), withStoredPassword(common.BranchPasswordTarget(sampleBranch()), "branch-pw"), withStoredPassword(common.ServicePasswordTarget(sampleService()), "parent-pw")},
 			mock: getSample,
 			wantStdout: `{
+  "cpu_millicores": 250,
   "cpu_millis": 250,
   "created": "2025-01-16T09:00:00Z",
   "creator": {
@@ -275,6 +276,7 @@ func TestBranchGetCmd(t *testing.T) {
     "port": 36956
   },
   "id": "br-12345",
+  "memory_gb": 2,
   "memory_gbs": 2,
   "metrics": {
     "cpu_millicores": 120,
@@ -304,6 +306,7 @@ func TestBranchGetCmd(t *testing.T) {
 			opts: []runOption{withExperimental(), withConfig(map[string]any{"read_only": "all"})},
 			mock: getSample,
 			wantStdout: `{
+  "cpu_millicores": 250,
   "cpu_millis": 250,
   "created": "2025-01-16T09:00:00Z",
   "creator": {
@@ -316,6 +319,7 @@ func TestBranchGetCmd(t *testing.T) {
     "port": 36956
   },
   "id": "br-12345",
+  "memory_gb": 2,
   "memory_gbs": 2,
   "metrics": {
     "cpu_millicores": 120,
@@ -342,6 +346,7 @@ func TestBranchGetCmd(t *testing.T) {
 			opts: []runOption{withExperimental()},
 			mock: getWithIOPS,
 			wantStdout: `{
+  "cpu_millicores": 250,
   "cpu_millis": 250,
   "created": "2025-01-16T09:00:00Z",
   "creator": {
@@ -355,6 +360,7 @@ func TestBranchGetCmd(t *testing.T) {
   },
   "id": "br-12345",
   "iops": 16000,
+  "memory_gb": 2,
   "memory_gbs": 2,
   "metrics": {
     "cpu_millicores": 120,
