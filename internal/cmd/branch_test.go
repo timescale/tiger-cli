@@ -151,7 +151,6 @@ const (
 `
 	sampleBranchJSON = `{
   "cpu_millicores": 250,
-  "cpu_millis": 250,
   "created": "2025-01-16T09:00:00Z",
   "creator": {
     "email": "jane.doe@example.com",
@@ -164,7 +163,6 @@ const (
   },
   "id": "br-12345",
   "memory_gb": 2,
-  "memory_gbs": 2,
   "metrics": {
     "cpu_millicores": 120,
     "memory_mb": 512,
@@ -186,7 +184,6 @@ const (
 	sampleBranchYAML = `connection_string: postgresql://tsdbadmin@br-12345.test-project-123.branch.tsdb.cloud.timescale.com:36956/tsdb?sslmode=require
 console_url: https://console.cloud.tigerdata.com/projects/test-project-123/services/svc-12345/branches/br-12345/overview
 cpu_millicores: 250
-cpu_millis: 250
 created: "2025-01-16T09:00:00Z"
 creator:
   email: jane.doe@example.com
@@ -199,7 +196,6 @@ endpoint:
 host: br-12345.test-project-123.branch.tsdb.cloud.timescale.com
 id: br-12345
 memory_gb: 2
-memory_gbs: 2
 metrics:
   cpu_millicores: 120
   memory_mb: 512

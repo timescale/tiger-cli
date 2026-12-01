@@ -142,7 +142,6 @@ func TestBranchListCmd(t *testing.T) {
 			wantStdout: `[
   {
     "cpu_millicores": 250,
-    "cpu_millis": 250,
     "created": "2025-01-16T09:00:00Z",
     "creator": {
       "email": "jane.doe@example.com",
@@ -155,7 +154,6 @@ func TestBranchListCmd(t *testing.T) {
     },
     "id": "br-12345",
     "memory_gb": 2,
-    "memory_gbs": 2,
     "metrics": {
       "cpu_millicores": 120,
       "memory_mb": 512,
@@ -195,7 +193,6 @@ func TestBranchListCmd(t *testing.T) {
 			wantStdout: `[
   {
     "cpu_millicores": 250,
-    "cpu_millis": 250,
     "created": "2025-01-16T09:00:00Z",
     "endpoint": {
       "host": "br-12345.test-project-123.branch.tsdb.cloud.timescale.com",
@@ -203,7 +200,6 @@ func TestBranchListCmd(t *testing.T) {
     },
     "id": "br-12345",
     "memory_gb": 2,
-    "memory_gbs": 2,
     "metrics": {
       "cpu_millicores": 120,
       "memory_mb": 512,
@@ -232,7 +228,6 @@ func TestBranchListCmd(t *testing.T) {
 			wantStdout: `- connection_string: postgresql://tsdbadmin@br-12345.test-project-123.branch.tsdb.cloud.timescale.com:36956/tsdb?sslmode=require
   console_url: https://console.cloud.tigerdata.com/projects/test-project-123/services/svc-12345/branches/br-12345/overview
   cpu_millicores: 250
-  cpu_millis: 250
   created: "2025-01-16T09:00:00Z"
   creator:
     email: jane.doe@example.com
@@ -245,7 +240,6 @@ func TestBranchListCmd(t *testing.T) {
   host: br-12345.test-project-123.branch.tsdb.cloud.timescale.com
   id: br-12345
   memory_gb: 2
-  memory_gbs: 2
   metrics:
     cpu_millicores: 120
     memory_mb: 512
@@ -274,7 +268,6 @@ func TestBranchListCmd(t *testing.T) {
 			wantStdout: `- connection_string: postgresql://tsdbadmin@br-12345.test-project-123.branch.tsdb.cloud.timescale.com:36956/tsdb?sslmode=require
   console_url: https://console.cloud.tigerdata.com/projects/test-project-123/services/svc-12345/branches/br-12345/overview
   cpu_millicores: 250
-  cpu_millis: 250
   created: "2025-01-16T09:00:00Z"
   database: tsdb
   endpoint:
@@ -283,7 +276,6 @@ func TestBranchListCmd(t *testing.T) {
   host: br-12345.test-project-123.branch.tsdb.cloud.timescale.com
   id: br-12345
   memory_gb: 2
-  memory_gbs: 2
   metrics:
     cpu_millicores: 120
     memory_mb: 512

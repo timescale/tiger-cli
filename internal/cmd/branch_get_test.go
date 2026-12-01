@@ -264,7 +264,6 @@ func TestBranchGetCmd(t *testing.T) {
 			mock: getSample,
 			wantStdout: `{
   "cpu_millicores": 250,
-  "cpu_millis": 250,
   "created": "2025-01-16T09:00:00Z",
   "creator": {
     "email": "jane.doe@example.com",
@@ -277,7 +276,6 @@ func TestBranchGetCmd(t *testing.T) {
   },
   "id": "br-12345",
   "memory_gb": 2,
-  "memory_gbs": 2,
   "metrics": {
     "cpu_millicores": 120,
     "memory_mb": 512,
@@ -307,7 +305,6 @@ func TestBranchGetCmd(t *testing.T) {
 			mock: getSample,
 			wantStdout: `{
   "cpu_millicores": 250,
-  "cpu_millis": 250,
   "created": "2025-01-16T09:00:00Z",
   "creator": {
     "email": "jane.doe@example.com",
@@ -320,7 +317,6 @@ func TestBranchGetCmd(t *testing.T) {
   },
   "id": "br-12345",
   "memory_gb": 2,
-  "memory_gbs": 2,
   "metrics": {
     "cpu_millicores": 120,
     "memory_mb": 512,
@@ -347,7 +343,6 @@ func TestBranchGetCmd(t *testing.T) {
 			mock: getWithIOPS,
 			wantStdout: `{
   "cpu_millicores": 250,
-  "cpu_millis": 250,
   "created": "2025-01-16T09:00:00Z",
   "creator": {
     "email": "jane.doe@example.com",
@@ -361,7 +356,6 @@ func TestBranchGetCmd(t *testing.T) {
   "id": "br-12345",
   "iops": 16000,
   "memory_gb": 2,
-  "memory_gbs": 2,
   "metrics": {
     "cpu_millicores": 120,
     "memory_mb": 512,
