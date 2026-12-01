@@ -53,6 +53,14 @@ type OutputBranch struct {
 	common.ConnectionDetails
 	ConnectionString string `json:"connection_string,omitempty"`
 	ConsoleURL       string `json:"console_url"`
+
+	// These hide api.Branch's deprecated cpu_millis and memory_gbs fields
+	// (superseded by cpu_millicores and memory_gb): a field takes precedence
+	// over an embedded one with the same JSON name, and these are always nil,
+	// so they're omitted. Remove them once the API stops sending the
+	// deprecated fields.
+	DeprecatedCPUMillis *struct{} `json:"cpu_millis,omitempty"`
+	DeprecatedMemoryGbs *struct{} `json:"memory_gbs,omitempty"`
 }
 
 // branchOutputOptions controls what the branch output functions include.
@@ -113,8 +121,8 @@ func outputBranchTable(output io.Writer, branch OutputBranch) error {
 		table.Append("Parent Service", branch.ServiceID)
 	}
 	table.Append("Status", string(branch.Status))
-	table.Append("CPU", common.FormatCPUCoresWithUnit(branch.CPUMillis))
-	table.Append("Memory", fmt.Sprintf("%d GB", branch.MemoryGbs))
+	table.Append("CPU", common.FormatCPUCoresWithUnit(branch.CPUMillicores))
+	table.Append("Memory", fmt.Sprintf("%d GB", branch.MemoryGB))
 	if branch.Iops != nil {
 		table.Append("IOPS", fmt.Sprintf("%d", *branch.Iops))
 	}

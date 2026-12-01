@@ -341,7 +341,11 @@ paths:
               $ref: '#/components/schemas/VPCRename'
       responses:
         '200':
-          $ref: '#/components/responses/SuccessMessage'
+          description: VPC renamed.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VPCActionResponse'
         '4XX':
           $ref: '#/components/responses/ClientError'
 
@@ -617,7 +621,11 @@ paths:
               $ref: '#/components/schemas/ServiceVPCInput'
       responses:
         '202':
-          $ref: '#/components/responses/SuccessMessage'
+          description: The attachment was accepted.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ServiceActionResponse'
         '4XX':
           $ref: '#/components/responses/ClientError'
 
@@ -640,7 +648,11 @@ paths:
               $ref: '#/components/schemas/ServiceVPCInput'
       responses:
         '202':
-          $ref: '#/components/responses/SuccessMessage'
+          description: The detachment was accepted.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ServiceActionResponse'
         '4XX':
           $ref: '#/components/responses/ClientError'
 
@@ -826,7 +838,11 @@ paths:
         - $ref: '#/components/parameters/ServiceId'
       responses:
         '200':
-          $ref: '#/components/responses/SuccessMessage'
+          description: Connection pooler enabled.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ServiceActionResponse'
         '4XX':
           $ref: '#/components/responses/ClientError'
 
@@ -843,7 +859,11 @@ paths:
         - $ref: '#/components/parameters/ServiceId'
       responses:
         '200':
-          $ref: '#/components/responses/SuccessMessage'
+          description: Connection pooler disabled.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ServiceActionResponse'
         '4XX':
           $ref: '#/components/responses/ClientError'
 
@@ -944,7 +964,11 @@ paths:
               $ref: '#/components/schemas/SetEnvironmentInput'
       responses:
         '200':
-          $ref: '#/components/responses/SuccessMessage'
+          description: Environment updated.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ServiceActionResponse'
         '4XX':
           $ref: '#/components/responses/ClientError'
 
@@ -1368,6 +1392,26 @@ paths:
           $ref: '#/components/responses/ClientError'
 
   /projects/{project_id}/services/{service_id}/replicaSets/{replica_set_id}:
+    get:
+      operationId: getReplicaSet
+      x-tigerdata-owner: platform
+      tags:
+        - Read Replica Sets
+      summary: Get a Read Replica Set
+      description: Retrieves the details of a specific read replica set by its ID.
+      parameters:
+        - $ref: '#/components/parameters/ProjectId'
+        - $ref: '#/components/parameters/ServiceId'
+        - $ref: '#/components/parameters/ReplicaSetId'
+      responses:
+        '200':
+          description: Read replica set details.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReadReplicaSet'
+        '4XX':
+          $ref: '#/components/responses/ClientError'
     delete:
       operationId: deleteReplicaSet
       x-tigerdata-owner: platform
@@ -1405,7 +1449,11 @@ paths:
               $ref: '#/components/schemas/ResizeInput'
       responses:
         '202':
-          $ref: '#/components/responses/SuccessMessage'
+          description: Resize request has been accepted.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReadReplicaSetActionResponse'
         '4XX':
           $ref: '#/components/responses/ClientError'
 
@@ -1423,7 +1471,11 @@ paths:
         - $ref: '#/components/parameters/ReplicaSetId'
       responses:
         '200':
-          $ref: '#/components/responses/SuccessMessage'
+          description: Connection pooler enabled.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReadReplicaSetActionResponse'
         '4XX':
           $ref: '#/components/responses/ClientError'
 
@@ -1441,7 +1493,11 @@ paths:
         - $ref: '#/components/parameters/ReplicaSetId'
       responses:
         '200':
-          $ref: '#/components/responses/SuccessMessage'
+          description: Connection pooler disabled.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReadReplicaSetActionResponse'
         '4XX':
           $ref: '#/components/responses/ClientError'
 
@@ -1465,7 +1521,11 @@ paths:
               $ref: '#/components/schemas/SetEnvironmentInput'
       responses:
         '200':
-          $ref: '#/components/responses/SuccessMessage'
+          description: Environment updated.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReadReplicaSetActionResponse'
         '4XX':
           $ref: '#/components/responses/ClientError'
 
@@ -2459,6 +2519,18 @@ components:
           type: string
           description: The new name for the service.
           example: "my-renamed-service"
+    VPCActionResponse:
+      description: The VPC the action was applied to.
+      allOf:
+        - $ref: '#/components/schemas/VPC'
+        - type: object
+          properties:
+            message:
+              type: string
+              deprecated: true
+              x-deprecated-reason: Use the VPC fields instead.
+              description: Deprecated. Use the VPC fields instead.
+              example: "Action completed successfully."
     VPCRename:
       type: object
       description: Parameters for renaming a VPC.
@@ -2744,6 +2816,18 @@ components:
           type: string
           description: Environment tag for the service.
           example: "PROD"
+    ServiceActionResponse:
+      description: The service the action was applied to.
+      allOf:
+        - $ref: '#/components/schemas/Service'
+        - type: object
+          properties:
+            message:
+              type: string
+              deprecated: true
+              x-deprecated-reason: Use the service fields instead.
+              description: Deprecated. Use the service fields instead.
+              example: "Action completed successfully."
     ServiceType:
       type: string
       description: |
@@ -2888,6 +2972,18 @@ components:
           $ref: '#/components/schemas/Endpoint'
         connection_pooler:
           $ref: '#/components/schemas/ConnectionPooler'
+    ReadReplicaSetActionResponse:
+      description: The read replica set the action was applied to.
+      allOf:
+        - $ref: '#/components/schemas/ReadReplicaSet'
+        - type: object
+          properties:
+            message:
+              type: string
+              deprecated: true
+              x-deprecated-reason: Use the read replica set fields instead.
+              description: Deprecated. Use the read replica set fields instead.
+              example: "Action completed successfully."
     ReplicaSetMetadata:
       type: object
       description: Additional metadata for the read replica set.
@@ -2907,6 +3003,8 @@ components:
         - name
         - created
         - status
+        - cpu_millicores
+        - memory_gb
         - cpu_millis
         - memory_gbs
       properties:
@@ -2942,13 +3040,25 @@ components:
           allOf:
             - $ref: '#/components/schemas/DeployStatus'
           description: Current status of the branch.
+        cpu_millicores:
+          type: integer
+          description: CPU allocation in millicores.
+          example: 500
+        memory_gb:
+          type: integer
+          description: Memory allocation in gigabytes.
+          example: 4
         cpu_millis:
           type: integer
-          description: CPU allocation in milli-cores.
+          deprecated: true
+          x-deprecated-reason: Use `cpu_millicores` instead.
+          description: Deprecated. Use `cpu_millicores` instead.
           example: 500
         memory_gbs:
           type: integer
-          description: Memory allocation in gigabytes.
+          deprecated: true
+          x-deprecated-reason: Use `memory_gb` instead.
+          description: Deprecated. Use `memory_gb` instead.
           example: 4
         iops:
           x-tigerdata-preview: true
@@ -3073,15 +3183,29 @@ components:
           maxLength: 128
           description: A human-readable name for the branch. If not provided, defaults to "branch-<parent name>", with "-1", "-2", ... appended if that name is already in use in the project.
           example: "my-production-db-pr-412"
+        cpu_millicores:
+          type: integer
+          minimum: 1
+          description: The initial CPU allocation in millicores.
+          example: 250
+        memory_gb:
+          type: integer
+          minimum: 1
+          description: The initial memory allocation in gigabytes.
+          example: 2
         cpu_millis:
           type: integer
           minimum: 1
-          description: The initial CPU allocation in milli-cores.
+          deprecated: true
+          x-deprecated-reason: Use `cpu_millicores` instead.
+          description: Deprecated. Use `cpu_millicores` instead. Ignored when `cpu_millicores` is set.
           example: 250
         memory_gbs:
           type: integer
           minimum: 1
-          description: The initial memory allocation in gigabytes.
+          deprecated: true
+          x-deprecated-reason: Use `memory_gb` instead.
+          description: Deprecated. Use `memory_gb` instead. Ignored when `memory_gb` is set.
           example: 2
         iops:
           x-tigerdata-preview: true
@@ -3103,15 +3227,29 @@ components:
       type: object
       minProperties: 1
       properties:
+        cpu_millicores:
+          type: integer
+          minimum: 1
+          description: The new CPU allocation in millicores.
+          example: 1000
+        memory_gb:
+          type: integer
+          minimum: 1
+          description: The new memory allocation in gigabytes.
+          example: 4
         cpu_millis:
           type: string
           pattern: "^[0-9]+$"
-          description: The new CPU allocation in milli-cores.
+          deprecated: true
+          x-deprecated-reason: Use `cpu_millicores` instead.
+          description: Deprecated. Use `cpu_millicores` instead. Ignored when `cpu_millicores` is set.
           example: "1000"
         memory_gbs:
           type: string
           pattern: "^[0-9]+$"
-          description: The new memory allocation in gigabytes.
+          deprecated: true
+          x-deprecated-reason: Use `memory_gb` instead.
+          description: Deprecated. Use `memory_gb` instead. Ignored when `memory_gb` is set.
           example: "4"
         iops:
           x-tigerdata-preview: true
@@ -3120,8 +3258,8 @@ components:
           description: The new provisioned IOPS for the branch's storage.
           example: 4000
       description: >-
-        At least one of cpu_millis, memory_gbs, or iops must be provided.
-        cpu_millis and memory_gbs must be provided together.
+        At least one of cpu_millicores, memory_gb, or iops must be provided.
+        cpu_millicores and memory_gb must be provided together.
     BranchLogs:
       type: object
       description: The logs for a branch.
@@ -4787,16 +4925,6 @@ components:
                 type: string
                 description: Status of the analytics operation.
                 example: "success"
-    SuccessMessage:
-      description: The action was completed successfully.
-      content:
-        application/json:
-          schema:
-            type: object
-            properties:
-              message:
-                type: string
-                example: "Action completed successfully."
     ClientError:
       description: Client error response (4xx status codes).
       content:

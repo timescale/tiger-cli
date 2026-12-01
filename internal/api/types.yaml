@@ -5,5 +5,6 @@ generate:
   models: true
 output-options:
   name-normalizer: ToCamelCaseWithInitialisms
+  additional-initialisms: [GB]
 compatibility:
   always-prefix-enum-values: true

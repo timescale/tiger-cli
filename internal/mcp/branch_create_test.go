@@ -123,9 +123,9 @@ func TestBranchCreateTool(t *testing.T) {
 			tool: toolBranchCreate,
 			args: map[string]any{"service_id": "e6ue9697jf", "name": "ci-4821", "cpu_memory": "2 CPU/16 GB"},
 			mock: expectCreate(api.BranchCreate{
-				Name:      new("ci-4821"),
-				CPUMillis: new(2000),
-				MemoryGbs: new(16),
+				Name:          new("ci-4821"),
+				CPUMillicores: new(2000),
+				MemoryGB:      new(16),
 			}, created),
 			wantOutput: map[string]any{
 				"branch":           sampleBranchDetail(api.DeployStatusQUEUED),

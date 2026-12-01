@@ -633,6 +633,33 @@ func (e ReadReplicaSetStatus) Valid() bool {
 	}
 }
 
+// Defines values for ReadReplicaSetActionResponseStatus.
+const (
+	ReadReplicaSetActionResponseStatusActive   ReadReplicaSetActionResponseStatus = "active"
+	ReadReplicaSetActionResponseStatusCreating ReadReplicaSetActionResponseStatus = "creating"
+	ReadReplicaSetActionResponseStatusDeleting ReadReplicaSetActionResponseStatus = "deleting"
+	ReadReplicaSetActionResponseStatusError    ReadReplicaSetActionResponseStatus = "error"
+	ReadReplicaSetActionResponseStatusResizing ReadReplicaSetActionResponseStatus = "resizing"
+)
+
+// Valid indicates whether the value is a known member of the ReadReplicaSetActionResponseStatus enum.
+func (e ReadReplicaSetActionResponseStatus) Valid() bool {
+	switch e {
+	case ReadReplicaSetActionResponseStatusActive:
+		return true
+	case ReadReplicaSetActionResponseStatusCreating:
+		return true
+	case ReadReplicaSetActionResponseStatusDeleting:
+		return true
+	case ReadReplicaSetActionResponseStatusError:
+		return true
+	case ReadReplicaSetActionResponseStatusResizing:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for ResolveType.
 const (
 	ResolveTypeBRANCH         ResolveType = "BRANCH"
@@ -1298,9 +1325,15 @@ type BackupType string
 
 // Branch A branch of a Fluid Service.
 type Branch struct {
-	// CPUMillis CPU allocation in milli-cores.
+	// CPUMillicores CPU allocation in millicores.
 	//
 	// Example: 500
+	CPUMillicores int `json:"cpu_millicores"`
+
+	// CPUMillis Deprecated. Use `cpu_millicores` instead.
+	//
+	// Example: 500
+	// Deprecated: Use `cpu_millicores` instead.
 	CPUMillis int `json:"cpu_millis"`
 
 	// Created Creation timestamp.
@@ -1329,9 +1362,15 @@ type Branch struct {
 	// Example: 3000
 	Iops *int `json:"iops,omitempty"`
 
-	// MemoryGbs Memory allocation in gigabytes.
+	// MemoryGB Memory allocation in gigabytes.
 	//
 	// Example: 4
+	MemoryGB int `json:"memory_gb"`
+
+	// MemoryGbs Deprecated. Use `memory_gb` instead.
+	//
+	// Example: 4
+	// Deprecated: Use `memory_gb` instead.
 	MemoryGbs int `json:"memory_gbs"`
 
 	// Metrics Resource usage metrics for the branch.
@@ -1358,9 +1397,15 @@ type Branch struct {
 
 // BranchCreate Parameters for creating a branch of the service identified by `service_id` in the path.
 type BranchCreate struct {
-	// CPUMillis The initial CPU allocation in milli-cores.
+	// CPUMillicores The initial CPU allocation in millicores.
 	//
 	// Example: 250
+	CPUMillicores *int `json:"cpu_millicores,omitempty"`
+
+	// CPUMillis Deprecated. Use `cpu_millicores` instead. Ignored when `cpu_millicores` is set.
+	//
+	// Example: 250
+	// Deprecated: Use `cpu_millicores` instead.
 	CPUMillis *int `json:"cpu_millis,omitempty"`
 
 	// Iops Requested provisioned IOPS for the branch's storage.
@@ -1368,9 +1413,15 @@ type BranchCreate struct {
 	// Example: 4000
 	Iops *int `json:"iops,omitempty"`
 
-	// MemoryGbs The initial memory allocation in gigabytes.
+	// MemoryGB The initial memory allocation in gigabytes.
 	//
 	// Example: 2
+	MemoryGB *int `json:"memory_gb,omitempty"`
+
+	// MemoryGbs Deprecated. Use `memory_gb` instead. Ignored when `memory_gb` is set.
+	//
+	// Example: 2
+	// Deprecated: Use `memory_gb` instead.
 	MemoryGbs *int `json:"memory_gbs,omitempty"`
 
 	// Name A human-readable name for the branch. If not provided, defaults to "branch-<parent name>", with "-1", "-2", ... appended if that name is already in use in the project.
@@ -1438,11 +1489,17 @@ type BranchRename struct {
 	Name string `json:"name"`
 }
 
-// BranchResizeInput At least one of cpu_millis, memory_gbs, or iops must be provided. cpu_millis and memory_gbs must be provided together.
+// BranchResizeInput At least one of cpu_millicores, memory_gb, or iops must be provided. cpu_millicores and memory_gb must be provided together.
 type BranchResizeInput struct {
-	// CPUMillis The new CPU allocation in milli-cores.
+	// CPUMillicores The new CPU allocation in millicores.
 	//
 	// Example: 1000
+	CPUMillicores *int `json:"cpu_millicores,omitempty"`
+
+	// CPUMillis Deprecated. Use `cpu_millicores` instead. Ignored when `cpu_millicores` is set.
+	//
+	// Example: 1000
+	// Deprecated: Use `cpu_millicores` instead.
 	CPUMillis *string `json:"cpu_millis,omitempty"`
 
 	// Iops The new provisioned IOPS for the branch's storage.
@@ -1450,9 +1507,15 @@ type BranchResizeInput struct {
 	// Example: 4000
 	Iops *int `json:"iops,omitempty"`
 
-	// MemoryGbs The new memory allocation in gigabytes.
+	// MemoryGB The new memory allocation in gigabytes.
 	//
 	// Example: 4
+	MemoryGB *int `json:"memory_gb,omitempty"`
+
+	// MemoryGbs Deprecated. Use `memory_gb` instead. Ignored when `memory_gb` is set.
+	//
+	// Example: 4
+	// Deprecated: Use `memory_gb` instead.
 	MemoryGbs *string `json:"memory_gbs,omitempty"`
 }
 
@@ -2655,6 +2718,80 @@ type ReadReplicaSet struct {
 // Example: active
 type ReadReplicaSetStatus string
 
+// ReadReplicaSetActionResponse The read replica set the action was applied to.
+type ReadReplicaSetActionResponse struct {
+	// ConnectionPooler Connection pooler configuration for a service.
+	ConnectionPooler *ConnectionPooler `json:"connection_pooler,omitempty"`
+
+	// CPUMillis CPU allocation in milli-cores.
+	//
+	// Example: 250
+	CPUMillis int `json:"cpu_millis"`
+
+	// Endpoint A network endpoint for connecting to a service.
+	Endpoint *Endpoint `json:"endpoint,omitempty"`
+
+	// ID The unique identifier for the read replica set.
+	//
+	// Example: alb8jicdpr
+	ID string `json:"id"`
+
+	// Iops Provisioned IOPS for the storage volume.
+	//
+	// Example: 3000
+	Iops *int `json:"iops,omitempty"`
+
+	// MemoryGbs Memory allocation in gigabytes.
+	//
+	// Example: 1
+	MemoryGbs int `json:"memory_gbs"`
+
+	// Message Deprecated. Use the read replica set fields instead.
+	//
+	// Example: Action completed successfully.
+	// Deprecated: Use the read replica set fields instead.
+	Message *string `json:"message,omitempty"`
+
+	// Metadata Additional metadata for the read replica set.
+	Metadata *ReplicaSetMetadata `json:"metadata,omitempty"`
+
+	// Name The name of the read replica set.
+	//
+	// Example: reporting-replica-1
+	Name string `json:"name"`
+
+	// Nodes Number of nodes in the replica set.
+	//
+	// Example: 2
+	Nodes int `json:"nodes"`
+
+	// ServiceID The ID of the parent service this read replica set was created from.
+	//
+	// Example: d1k5vk7hf2
+	ServiceID string `json:"service_id"`
+
+	// Status The current status of the read replica set:
+	// - creating: the replica set is being provisioned
+	// - active: the replica set is provisioned and serving traffic
+	// - resizing: the replica set is being resized
+	// - deleting: the replica set is being deleted
+	// - error: the replica set is in an error state
+	//
+	//
+	// Example: active
+	Status ReadReplicaSetActionResponseStatus `json:"status"`
+}
+
+// ReadReplicaSetActionResponseStatus The current status of the read replica set:
+// - creating: the replica set is being provisioned
+// - active: the replica set is provisioned and serving traffic
+// - resizing: the replica set is being resized
+// - deleting: the replica set is being deleted
+// - error: the replica set is in an error state
+//
+// Example: active
+type ReadReplicaSetActionResponseStatus string
+
 // ReadReplicaSetCreate Parameters for creating a read replica set.
 type ReadReplicaSetCreate struct {
 	// CPUMillis The initial CPU allocation in milli-cores.
@@ -2719,9 +2856,15 @@ type ResolveType string
 
 // ResolvedBranch A Branch resolved by ref.
 type ResolvedBranch struct {
-	// CPUMillis CPU allocation in milli-cores.
+	// CPUMillicores CPU allocation in millicores.
 	//
 	// Example: 500
+	CPUMillicores int `json:"cpu_millicores"`
+
+	// CPUMillis Deprecated. Use `cpu_millicores` instead.
+	//
+	// Example: 500
+	// Deprecated: Use `cpu_millicores` instead.
 	CPUMillis int `json:"cpu_millis"`
 
 	// Created Creation timestamp.
@@ -2750,9 +2893,15 @@ type ResolvedBranch struct {
 	// Example: 3000
 	Iops *int `json:"iops,omitempty"`
 
-	// MemoryGbs Memory allocation in gigabytes.
+	// MemoryGB Memory allocation in gigabytes.
 	//
 	// Example: 4
+	MemoryGB int `json:"memory_gb"`
+
+	// MemoryGbs Deprecated. Use `memory_gb` instead.
+	//
+	// Example: 4
+	// Deprecated: Use `memory_gb` instead.
 	MemoryGbs int `json:"memory_gbs"`
 
 	// Metrics Resource usage metrics for the branch.
@@ -3087,6 +3236,107 @@ type Service struct {
 	VpcEndpoint *VPCEndpoint `json:"vpc_endpoint,omitempty"`
 }
 
+// ServiceActionResponse The service the action was applied to.
+type ServiceActionResponse struct {
+	// ConnectionPooler Connection pooler configuration for a service.
+	ConnectionPooler *ConnectionPooler `json:"connection_pooler,omitempty"`
+
+	// Created Creation timestamp.
+	//
+	// Example: 2025-01-15T09:30:00Z
+	Created time.Time `json:"created"`
+
+	// DataTiering Data tiering configuration for a service.
+	DataTiering *DataTiering `json:"data_tiering,omitempty"`
+
+	// Endpoint A network endpoint for connecting to a service.
+	Endpoint *Endpoint `json:"endpoint,omitempty"`
+
+	// ForkedFrom The service this service was forked from.
+	ForkedFrom *ForkSpec `json:"forked_from,omitempty"`
+
+	// HaReplicas High-availability replica configuration for a service.
+	HaReplicas *HAReplica `json:"ha_replicas,omitempty"`
+
+	// InitialPassword The initial password for the service.
+	//
+	// Example: a-very-secure-initial-password
+	InitialPassword *string `json:"initial_password,omitempty"`
+
+	// LogExporterID The exporter this service sends its logs to. Absent when the
+	// service is not attached to a log exporter. Change it with the
+	// attach and detach operations.
+	//
+	// A newly attached log exporter only starts carrying logs once the
+	// service has restarted.
+	//
+	//
+	// Example: 9b2e4d61-7a30-4c58-8f0d-6e1a3c9b4d27
+	LogExporterID *openapi_types.UUID `json:"log_exporter_id,omitempty"`
+
+	// Message Deprecated. Use the service fields instead.
+	//
+	// Example: Action completed successfully.
+	// Deprecated: Use the service fields instead.
+	Message *string `json:"message,omitempty"`
+
+	// Metadata Additional metadata for the service.
+	Metadata *ServiceMetadata `json:"metadata,omitempty"`
+
+	// MetricExporterID The exporter this service sends its metrics to. Absent when the
+	// service is not attached to a metric exporter. Change it with the
+	// attach and detach operations.
+	//
+	//
+	// Example: 3f7c1c9a-0d2e-4d76-9a1b-5c8e0f2a7b31
+	MetricExporterID *openapi_types.UUID `json:"metric_exporter_id,omitempty"`
+
+	// Metrics Resource usage metrics for the service.
+	Metrics *ServiceMetrics `json:"metrics"`
+
+	// Name The name of the service.
+	//
+	// Example: my-production-db
+	Name string `json:"name"`
+
+	// Platform The storage platform the service runs on.
+	Platform *ServicePlatform `json:"platform,omitempty"`
+
+	// ProjectID The project this service belongs to.
+	//
+	// Example: rp1pz7uyae
+	ProjectID string `json:"project_id"`
+
+	// ReadReplicaSets The read replica sets attached to the service.
+	ReadReplicaSets *[]ReadReplicaSet `json:"read_replica_sets,omitempty"`
+
+	// RegionCode The cloud region where the service is hosted.
+	//
+	// Example: us-east-1
+	RegionCode string `json:"region_code"`
+
+	// Resources List of resources allocated to the service.
+	Resources []Resource `json:"resources"`
+
+	// ServiceID The unique identifier for the service.
+	//
+	// Example: kd9w2xp4mz
+	ServiceID string `json:"service_id"`
+
+	// ServiceType The type of the service.
+	ServiceType ServiceType `json:"service_type"`
+
+	// Status Current status of the service.
+	Status DeployStatus `json:"status"`
+
+	// VpcEndpointDeprecated Deprecated. Use `vpc_endpoint` instead.
+	// Deprecated: Use `vpc_endpoint` instead.
+	VpcEndpointDeprecated *VPCEndpoint `json:"vpcEndpoint,omitempty"`
+
+	// VpcEndpoint VPC endpoint configuration if available.
+	VpcEndpoint *VPCEndpoint `json:"vpc_endpoint,omitempty"`
+}
+
 // ServiceAllowListInput Identifies which IP allow list to attach to or detach from a service.
 type ServiceAllowListInput struct {
 	// AllowListID The unique identifier of the IP allow list.
@@ -3333,6 +3583,48 @@ type VPC struct {
 	Status VPCStatus `json:"status"`
 }
 
+// VPCActionResponse The VPC the action was applied to.
+type VPCActionResponse struct {
+	// Cidr The IPv4 CIDR block for the VPC, in address/prefix notation (e.g. 10.0.0.0/16).
+	//
+	// Example: 10.0.0.0/16
+	Cidr string `json:"cidr"`
+
+	// Created Creation timestamp.
+	//
+	// Example: 2025-01-15T09:30:00Z
+	Created time.Time `json:"created"`
+
+	// ID The unique identifier for the VPC.
+	//
+	// Example: 1234567890
+	ID *string `json:"id,omitempty"`
+
+	// Message Deprecated. Use the VPC fields instead.
+	//
+	// Example: Action completed successfully.
+	// Deprecated: Use the VPC fields instead.
+	Message *string `json:"message,omitempty"`
+
+	// Name The name of the VPC.
+	//
+	// Example: my-production-vpc
+	Name string `json:"name"`
+
+	// ProvisionedID The provider-assigned identifier for the provisioned VPC. Absent until provisioning completes.
+	//
+	// Example: vpc-0123456789abcdef0
+	ProvisionedID *string `json:"provisioned_id,omitempty"`
+
+	// RegionCode The cloud region where the VPC is hosted.
+	//
+	// Example: us-east-1
+	RegionCode string `json:"region_code"`
+
+	// Status Current status of the VPC.
+	Status VPCStatus `json:"status"`
+}
+
 // VPCCreate Parameters for creating a VPC.
 type VPCCreate struct {
 	// Cidr The IPv4 CIDR block for the VPC, in address/prefix notation (e.g. 10.0.0.0/16).
@@ -3425,12 +3717,6 @@ type AnalyticsResponse struct {
 
 // ClientError An error returned when a request cannot be completed.
 type ClientError = Error
-
-// SuccessMessage defines model for SuccessMessage.
-type SuccessMessage struct {
-	// Message Example: Action completed successfully.
-	Message *string `json:"message,omitempty"`
-}
 
 // IdentifyUserJSONBody defines body for IdentifyUser for application/json ContentType.
 type IdentifyUserJSONBody struct {
