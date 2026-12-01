@@ -101,7 +101,7 @@ func (s *Server) handleBranchResize(ctx context.Context, req *mcp.CallToolReques
 			return nil, BranchResizeOutput{}, err
 		}
 		resizeReq.CPUMillicores = &cpuMemoryCfg.CPUMillis
-		resizeReq.MemoryGb = &cpuMemoryCfg.MemoryGBs
+		resizeReq.MemoryGB = &cpuMemoryCfg.MemoryGBs
 	}
 
 	s.logger.Info("MCP: Resizing branch",

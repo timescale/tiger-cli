@@ -1362,10 +1362,10 @@ type Branch struct {
 	// Example: 3000
 	Iops *int `json:"iops,omitempty"`
 
-	// MemoryGb Memory allocation in gigabytes.
+	// MemoryGB Memory allocation in gigabytes.
 	//
 	// Example: 4
-	MemoryGb int `json:"memory_gb"`
+	MemoryGB int `json:"memory_gb"`
 
 	// MemoryGbs Deprecated. Use `memory_gb` instead.
 	//
@@ -1413,10 +1413,10 @@ type BranchCreate struct {
 	// Example: 4000
 	Iops *int `json:"iops,omitempty"`
 
-	// MemoryGb The initial memory allocation in gigabytes.
+	// MemoryGB The initial memory allocation in gigabytes.
 	//
 	// Example: 2
-	MemoryGb *int `json:"memory_gb,omitempty"`
+	MemoryGB *int `json:"memory_gb,omitempty"`
 
 	// MemoryGbs Deprecated. Use `memory_gb` instead. Ignored when `memory_gb` is set.
 	//
@@ -1507,10 +1507,10 @@ type BranchResizeInput struct {
 	// Example: 4000
 	Iops *int `json:"iops,omitempty"`
 
-	// MemoryGb The new memory allocation in gigabytes.
+	// MemoryGB The new memory allocation in gigabytes.
 	//
 	// Example: 4
-	MemoryGb *int `json:"memory_gb,omitempty"`
+	MemoryGB *int `json:"memory_gb,omitempty"`
 
 	// MemoryGbs Deprecated. Use `memory_gb` instead. Ignored when `memory_gb` is set.
 	//
@@ -2893,10 +2893,10 @@ type ResolvedBranch struct {
 	// Example: 3000
 	Iops *int `json:"iops,omitempty"`
 
-	// MemoryGb Memory allocation in gigabytes.
+	// MemoryGB Memory allocation in gigabytes.
 	//
 	// Example: 4
-	MemoryGb int `json:"memory_gb"`
+	MemoryGB int `json:"memory_gb"`
 
 	// MemoryGbs Deprecated. Use `memory_gb` instead.
 	//

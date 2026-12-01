@@ -116,7 +116,7 @@ func outputBranchTable(output io.Writer, branch OutputBranch) error {
 	}
 	table.Append("Status", string(branch.Status))
 	table.Append("CPU", common.FormatCPUCoresWithUnit(branch.CPUMillicores))
-	table.Append("Memory", fmt.Sprintf("%d GB", branch.MemoryGb))
+	table.Append("Memory", fmt.Sprintf("%d GB", branch.MemoryGB))
 	if branch.Iops != nil {
 		table.Append("IOPS", fmt.Sprintf("%d", *branch.Iops))
 	}

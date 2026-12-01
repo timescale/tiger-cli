@@ -601,7 +601,7 @@ func sampleBranch(overrides ...func(*api.Branch)) api.Branch {
 		Status:        api.DeployStatusREADY,
 		CPUMillicores: 250,
 		CPUMillis:     250,
-		MemoryGb:      2,
+		MemoryGB:      2,
 		MemoryGbs:     2,
 		Creator: &api.BranchCreator{
 			ID:    "42",

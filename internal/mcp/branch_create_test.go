@@ -138,7 +138,7 @@ func TestBranchCreateTool(t *testing.T) {
 			mock: expectCreate(api.BranchCreate{
 				Name:          new("ci-4821"),
 				CPUMillicores: new(2000),
-				MemoryGb:      new(16),
+				MemoryGB:      new(16),
 			}, created),
 			wantOutput: map[string]any{
 				"branch":           sampleBranchDetail(api.DeployStatusQUEUED),

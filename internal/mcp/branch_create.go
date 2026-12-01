@@ -106,7 +106,7 @@ func (s *Server) handleBranchCreate(ctx context.Context, req *mcp.CallToolReques
 			return nil, BranchCreateOutput{}, err
 		}
 		createReq.CPUMillicores = &cpuMemoryCfg.CPUMillis
-		createReq.MemoryGb = &cpuMemoryCfg.MemoryGBs
+		createReq.MemoryGB = &cpuMemoryCfg.MemoryGBs
 	}
 	createReq.Iops = input.IOPS
 

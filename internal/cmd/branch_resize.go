@@ -76,7 +76,7 @@ given without --iops, the IOPS is set to the baseline for the new size.`,
 			var resizeReq api.BranchResizeInput
 			if cpuMemoryCfg != nil {
 				resizeReq.CPUMillicores = &cpuMemoryCfg.CPUMillis
-				resizeReq.MemoryGb = &cpuMemoryCfg.MemoryGBs
+				resizeReq.MemoryGB = &cpuMemoryCfg.MemoryGBs
 			}
 			if iopsSet {
 				resizeReq.Iops = &iops
@@ -99,7 +99,7 @@ given without --iops, the IOPS is set to the baseline for the new size.`,
 			branch := resp.JSON202
 			size := formatSize(common.CPUMemoryConfig{
 				CPUMillis: branch.CPUMillicores,
-				MemoryGBs: branch.MemoryGb,
+				MemoryGBs: branch.MemoryGB,
 			}, branch.Iops)
 			cmd.PrintErrf("Resizing branch %s to %s.\n", branchLabel(*resolved), size)
 			cmd.PrintErrln("The resize is in progress and may take several minutes to complete.")

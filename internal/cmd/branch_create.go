@@ -111,7 +111,7 @@ is given, in which case it gets the baseline for its size.`,
 			}
 			if cpuMemoryCfg != nil {
 				createReq.CPUMillicores = &cpuMemoryCfg.CPUMillis
-				createReq.MemoryGb = &cpuMemoryCfg.MemoryGBs
+				createReq.MemoryGB = &cpuMemoryCfg.MemoryGBs
 			}
 			if cmd.Flags().Changed("iops") {
 				createReq.Iops = &iops

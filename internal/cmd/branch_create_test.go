@@ -290,7 +290,7 @@ Connect with: tiger db psql br-12345
 			mock: setupCreate(api.BranchCreate{
 				Name:          new("ci-4821"),
 				CPUMillicores: new(2000),
-				MemoryGb:      new(16),
+				MemoryGB:      new(16),
 			}, created),
 			wantStdout: sampleBranchEnv,
 			wantStderr: noWaitStderr("Creating branch 'ci-4821' from service 'test-service' (svc-12345)..."),
@@ -301,7 +301,7 @@ Connect with: tiger db psql br-12345
 			opts: []runOption{withExperimental()},
 			mock: setupCreate(api.BranchCreate{
 				CPUMillicores: new(250),
-				MemoryGb:      new(2),
+				MemoryGB:      new(2),
 			}, created),
 			wantStdout: sampleBranchEnv,
 			wantStderr: defaultNoWaitStderr,
@@ -314,7 +314,7 @@ Connect with: tiger db psql br-12345
 			opts: []runOption{withExperimental()},
 			mock: setupCreate(api.BranchCreate{
 				CPUMillicores: new(500),
-				MemoryGb:      new(4),
+				MemoryGB:      new(4),
 			}, created),
 			wantStdout: sampleBranchEnv,
 			wantStderr: defaultNoWaitStderr,
@@ -325,7 +325,7 @@ Connect with: tiger db psql br-12345
 			opts: []runOption{withExperimental()},
 			mock: setupCreate(api.BranchCreate{
 				CPUMillicores: new(500),
-				MemoryGb:      new(4),
+				MemoryGB:      new(4),
 			}, created),
 			wantStdout: sampleBranchEnv,
 			wantStderr: defaultNoWaitStderr,
