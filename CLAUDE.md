@@ -387,3 +387,5 @@ Creating a release automatically triggers a build and publish via GoReleaser. To
    ```
 
 The release's tag triggers `release.yml`, which runs GoReleaser (configured in `.goreleaser.yaml`) to build and publish everywhere at once: GitHub Releases binaries for macOS/Linux/Windows, the Homebrew formula in `timescale/homebrew-tap`, binaries in the `tiger-cli-releases` S3 bucket behind `https://cli.tigerdata.com` (used by the install script and Homebrew), Debian/RPM packages on PackageCloud, the Docker image on `ghcr.io/timescale/tiger-cli`, and the `server.json` manifest (rendered from `server-template.json`) to the MCP registry. Always release this way — never push a tag directly, so every release has a GitHub release behind it.
+
+The release job runs in the `release` GitHub environment, which only `v*` tags can deploy to. The publish secrets live there rather than at the repository level, and the `ci-tiger-cli` AWS role trusts only that environment, so a workflow on a branch can't publish. The job also refuses a tag whose commit isn't on `main`, so release from `main` only.
