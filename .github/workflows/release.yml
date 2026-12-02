@@ -5,11 +5,7 @@ on:
     tags:
       - "v*"
 
-permissions:
-  id-token: write
-  contents: write
-  packages: write
-  attestations: write
+permissions: {}
 
 jobs:
   goreleaser:
@@ -17,6 +13,11 @@ jobs:
     # The publish secrets and the AWS role are bound to this environment, which
     # only v* tags can deploy to, so a workflow on a branch can't reach them.
     environment: release
+    permissions:
+      id-token: write
+      contents: write
+      packages: write
+      attestations: write
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
