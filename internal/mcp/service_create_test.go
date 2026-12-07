@@ -1,6 +1,7 @@
 package mcp
 
 import (
+	"encoding/json"
 	"errors"
 	"maps"
 	"net/http"
@@ -64,7 +65,7 @@ func TestServiceCreateTool(t *testing.T) {
 		"environment":       "DEV",
 		"direct_endpoint":   "e6ue9697jf.abc.tsdb.cloud.timescale.com:5432",
 		"storage":           "843.5 GB",
-		"replicas":          float64(0),
+		"replicas":          json.Number("0"),
 		"connection_string": "postgresql://tsdbadmin@e6ue9697jf.abc.tsdb.cloud.timescale.com:5432/tsdb?sslmode=require",
 	}
 	detail := func(overrides map[string]any) map[string]any {
@@ -306,7 +307,7 @@ func TestServiceCreateTool(t *testing.T) {
 			wantOutput: map[string]any{
 				"service": detail(map[string]any{
 					"region":    "us-west-2",
-					"replicas":  float64(2),
+					"replicas":  json.Number("2"),
 					"resources": map[string]any{"cpu": "2 cores", "memory": "8 GB"},
 				}),
 				"message": acceptedMsg,
@@ -357,7 +358,7 @@ func TestServiceCreateTool(t *testing.T) {
 			wantOutput: map[string]any{
 				"service": detail(map[string]any{
 					"platform":  "FLUID",
-					"resources": map[string]any{"cpu": "1 core", "memory": "8 GB", "iops": float64(12000)},
+					"resources": map[string]any{"cpu": "1 core", "memory": "8 GB", "iops": json.Number("12000")},
 				}),
 				"message": acceptedMsg,
 			},

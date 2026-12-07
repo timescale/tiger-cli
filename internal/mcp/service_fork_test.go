@@ -1,6 +1,7 @@
 package mcp
 
 import (
+	"encoding/json"
 	"errors"
 	"maps"
 	"net/http"
@@ -56,7 +57,7 @@ func TestServiceForkTool(t *testing.T) {
 		"created":           "2025-01-15T10:30:00Z",
 		"environment":       "DEV",
 		"storage":           "843.5 GB",
-		"replicas":          float64(0),
+		"replicas":          json.Number("0"),
 		"direct_endpoint":   "u8me885b93.test-project-id.tsdb.cloud.timescale.com:5432",
 		"connection_string": "postgresql://tsdbadmin@u8me885b93.test-project-id.tsdb.cloud.timescale.com:5432/tsdb?sslmode=require",
 	}
@@ -342,7 +343,7 @@ func TestServiceForkTool(t *testing.T) {
 			wantOutput: map[string]any{
 				"service": detail(map[string]any{
 					"platform":  "FLUID",
-					"resources": map[string]any{"cpu": "2 cores", "memory": "16 GB", "iops": float64(12000)},
+					"resources": map[string]any{"cpu": "2 cores", "memory": "16 GB", "iops": json.Number("12000")},
 				}),
 				"message": acceptedMsg,
 			},

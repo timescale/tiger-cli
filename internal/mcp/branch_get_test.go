@@ -1,6 +1,7 @@
 package mcp
 
 import (
+	"encoding/json"
 	"errors"
 	"net/http"
 	"testing"
@@ -123,7 +124,7 @@ func TestBranchGetTool(t *testing.T) {
 			mock: getBranch(sampleBranch(func(b *api.Branch) { b.Iops = new(16000) })),
 			wantOutput: map[string]any{"branch": func() map[string]any {
 				detail := withServiceName(sampleBranchDetail(api.DeployStatusREADY))
-				detail["resources"] = map[string]any{"cpu": "0.25 cores", "memory": "2 GB", "iops": float64(16000)}
+				detail["resources"] = map[string]any{"cpu": "0.25 cores", "memory": "2 GB", "iops": json.Number("16000")}
 				return detail
 			}()},
 		},
