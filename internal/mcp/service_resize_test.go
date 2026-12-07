@@ -1,6 +1,7 @@
 package mcp
 
 import (
+	"encoding/json"
 	"errors"
 	"fmt"
 	"net/http"
@@ -234,7 +235,7 @@ func TestServiceResizeTool(t *testing.T) {
 					}, nil)
 			},
 			wantOutput: map[string]any{
-				"resources": map[string]any{"cpu": "2 cores", "memory": "16 GB", "iops": float64(12000)},
+				"resources": map[string]any{"cpu": "2 cores", "memory": "16 GB", "iops": json.Number("12000")},
 				"message":   "Resize request accepted. The resize is in progress and may take several minutes to complete.",
 			},
 		},

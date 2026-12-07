@@ -1,6 +1,7 @@
 package mcp
 
 import (
+	"encoding/json"
 	"errors"
 	"net/http"
 	"testing"
@@ -70,7 +71,7 @@ func TestServiceGetTool(t *testing.T) {
 			"environment":       "PROD",
 			"resources":         map[string]any{"cpu": "2 cores", "memory": "8 GB", "iops": float64(6000)},
 			"storage":           "843.5 GB",
-			"replicas":          float64(2),
+			"replicas":          json.Number("2"),
 			"direct_endpoint":   "e6ue9697jf.project.tsdb.cloud.timescale.com:5432",
 			"pooler_endpoint":   "e6ue9697jf.project.pooler.tsdb.cloud.timescale.com:6432",
 			"connection_string": "postgresql://tsdbadmin@e6ue9697jf.project.tsdb.cloud.timescale.com:5432/tsdb?sslmode=require",
@@ -87,7 +88,7 @@ func TestServiceGetTool(t *testing.T) {
 			"created":           "2025-01-15T09:30:00Z",
 			"environment":       "DEV",
 			"storage":           "843.5 GB",
-			"replicas":          float64(0),
+			"replicas":          json.Number("0"),
 			"direct_endpoint":   "e6ue9697jf.project.tsdb.cloud.timescale.com:5432",
 			"password":          "super-secret-pw",
 			"connection_string": "postgresql://tsdbadmin:super-secret-pw@e6ue9697jf.project.tsdb.cloud.timescale.com:5432/tsdb?sslmode=require",
@@ -171,7 +172,7 @@ func TestServiceGetTool(t *testing.T) {
 					"region":            "us-east-1",
 					"created":           "2025-01-15T09:30:00Z",
 					"environment":       "DEV",
-					"replicas":          float64(0),
+					"replicas":          json.Number("0"),
 					"direct_endpoint":   "e6ue9697jf.project.tsdb.cloud.timescale.com:5432",
 					"connection_string": "postgresql://tsdbadmin@e6ue9697jf.project.tsdb.cloud.timescale.com:5432/tsdb?sslmode=require",
 				},
@@ -201,7 +202,7 @@ func TestServiceGetTool(t *testing.T) {
 					"created":           "2025-01-15T09:30:00Z",
 					"environment":       "DEV",
 					"storage":           "843.5 GB",
-					"replicas":          float64(0),
+					"replicas":          json.Number("0"),
 					"connection_string": "",
 				},
 			},
@@ -235,10 +236,10 @@ func TestServiceGetTool(t *testing.T) {
 					"region":            "us-east-1",
 					"created":           "2025-01-15T09:30:00Z",
 					"environment":       "DEV",
-					"resources":         map[string]any{"cpu": "2 cores", "memory": "16 GB", "iops": float64(12000)},
+					"resources":         map[string]any{"cpu": "2 cores", "memory": "16 GB", "iops": json.Number("12000")},
 					"storage":           "843.5 GB",
-					"replicas":          float64(0),
-					"branch_count":      float64(2),
+					"replicas":          json.Number("0"),
+					"branch_count":      json.Number("2"),
 					"direct_endpoint":   "e6ue9697jf.project.tsdb.cloud.timescale.com:5432",
 					"connection_string": "postgresql://tsdbadmin@e6ue9697jf.project.tsdb.cloud.timescale.com:5432/tsdb?sslmode=require",
 				},
@@ -262,7 +263,7 @@ func TestServiceGetTool(t *testing.T) {
 					"created":           "2025-01-15T09:30:00Z",
 					"environment":       "DEV",
 					"storage":           "843.5 GB",
-					"replicas":          float64(0),
+					"replicas":          json.Number("0"),
 					"direct_endpoint":   "e6ue9697jf.project.tsdb.cloud.timescale.com:5432",
 					"connection_string": "postgresql://tsdbadmin@e6ue9697jf.project.tsdb.cloud.timescale.com:5432/tsdb?sslmode=require",
 				},
@@ -290,7 +291,7 @@ func TestServiceGetTool(t *testing.T) {
 					"created":           "2025-01-15T09:30:00Z",
 					"environment":       "DEV",
 					"storage":           "843.5 GB",
-					"replicas":          float64(0),
+					"replicas":          json.Number("0"),
 					"direct_endpoint":   "e6ue9697jf.project.tsdb.cloud.timescale.com:5432",
 					"connection_string": "postgresql://tsdbadmin@e6ue9697jf.project.tsdb.cloud.timescale.com:5432/tsdb?sslmode=require",
 				},

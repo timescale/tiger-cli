@@ -2,6 +2,7 @@ package mcp
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"net/http"
 	"os"
@@ -111,7 +112,7 @@ func TestDBQueryTool(t *testing.T) {
 		"command_tag":   "SELECT 1",
 		"columns":       []any{map[string]any{"name": "id", "type": "int4"}},
 		"rows":          []any{[]any{"1"}},
-		"rows_affected": float64(1),
+		"rows_affected": json.Number("1"),
 	}}
 	wantResult := map[string]any{"result_sets": wantResultSets, "execution_time": "12ms"}
 
@@ -586,7 +587,7 @@ func TestDBQueryTool(t *testing.T) {
 					"command_tag":   "SELECT 100",
 					"columns":       []any{map[string]any{"name": "id", "type": "int4"}},
 					"rows":          []any{[]any{"1"}},
-					"rows_affected": float64(5000),
+					"rows_affected": json.Number("5000"),
 					"truncated":     true,
 				}},
 				"execution_time": "12ms",

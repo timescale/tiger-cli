@@ -1,6 +1,7 @@
 package mcp
 
 import (
+	"encoding/json"
 	"net/http"
 	"testing"
 	"time"
@@ -165,7 +166,7 @@ func TestServiceListTool(t *testing.T) {
 						"region":      "us-east-1",
 						"created":     "2025-01-15T09:30:00Z",
 						"environment": "DEV",
-						"resources":   map[string]any{"cpu": "2 cores", "memory": "16 GB", "iops": float64(12000)},
+						"resources":   map[string]any{"cpu": "2 cores", "memory": "16 GB", "iops": json.Number("12000")},
 						"storage":     "843.5 GB",
 					},
 				},
