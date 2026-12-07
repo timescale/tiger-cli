@@ -1,24 +1,56 @@
 name: Release
 
+# Publishes the tag that started the Release tag workflow.
 on:
-  push:
-    tags:
-      - "v*"
+  workflow_run:
+    workflows: [Release tag]
+    types: [completed]
 
-permissions:
-  id-token: write
-  contents: write
-  packages: write
-  attestations: write
+permissions: {}
+
+# A release that stops halfway leaves the channels out of step, so a later
+# one waits instead.
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
 
 jobs:
   goreleaser:
+    if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push'
     runs-on: ubuntu-latest
+    # Holds the publish secrets.
+    environment: release
+    permissions:
+      id-token: write
+      contents: write
+      packages: write
+      attestations: write
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
+          persist-credentials: false
+
+      # Publishes only the newest v* tag on main.
+      - name: Check out the release tag
+        id: tag
+        env:
+          TAG: ${{ github.event.workflow_run.head_branch }}
+          TRIGGER_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          fail() {
+            echo "::error::$1"
+            exit 1
+          }
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$ ]] || fail "\"$TAG\" is not a release tag"
+          commit=$(git rev-parse --verify --quiet "refs/tags/$TAG^{commit}") || fail "$TAG is not a tag"
+          [ "$commit" = "$TRIGGER_SHA" ] || fail "$TAG points to $commit, not to $TRIGGER_SHA, the commit it was pushed with"
+          git merge-base --is-ancestor "$commit" origin/main || fail "$TAG points to $commit, which is not on main"
+          newest=$(git -c versionsort.suffix=- tag --list 'v*' --merged origin/main --sort=-v:refname | head -n 1)
+          [ "$TAG" = "$newest" ] || fail "$TAG is older than $newest, the newest tag on main"
+          git checkout --quiet --detach "$commit"
+          echo "name=$TAG" >> "$GITHUB_OUTPUT"
 
       - name: Set up Go
         uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
@@ -57,6 +89,8 @@ jobs:
           version: "~> v2"
           args: release --clean
         env:
+          # Which of the tags on this commit is being released.
+          GORELEASER_CURRENT_TAG: ${{ steps.tag.outputs.name }}
           # Action-scoped GitHub token used for downloading code, etc.
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           # Cross-repo GitHub token for publishing to timescale/homebrew-tap
@@ -73,11 +107,13 @@ jobs:
           aws cloudfront create-invalidation --distribution-id ${{ secrets.CLOUDFRONT_DISTRIBUTION_ID }} --paths "/latest.txt" "/install.sh" "/install.ps1"
 
       - name: Publish to MCP Registry
-        if: "!contains(github.ref_name, '-')" # Skip pre-releases
+        if: "!contains(steps.tag.outputs.name, '-')" # Skip pre-releases
         # Logs in right before publishing because the registry token expires
         # after a few minutes.
+        env:
+          TAG: ${{ steps.tag.outputs.name }}
         run: |
-          VERSION="${GITHUB_REF_NAME#v}"
+          VERSION="${TAG#v}"
           sed "s/{{ Version }}/$VERSION/g" server-template.json > server.json
           ./mcp-publisher login github-oidc
           ./mcp-publisher publish
