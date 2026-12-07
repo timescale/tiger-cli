@@ -1,6 +1,7 @@
 package mcp
 
 import (
+	"encoding/json"
 	"errors"
 	"maps"
 	"net/http"
@@ -75,13 +76,13 @@ func TestServiceMetricsSeriesTool(t *testing.T) {
 		map[string]any{
 			"labels": map[string]any{"role": "primary", "ordinal": "0"},
 			"data": []any{
-				map[string]any{"time": "2026-05-13T00:00:00Z", "value": 247.5},
+				map[string]any{"time": "2026-05-13T00:00:00Z", "value": json.Number("247.5")},
 				map[string]any{"time": "2026-05-13T00:01:00Z", "value": nil},
 			},
 		},
 		map[string]any{
 			"labels": map[string]any{"role": "replica", "ordinal": "1"},
-			"data":   []any{map[string]any{"time": "2026-05-13T00:00:00Z", "value": 102.25}},
+			"data":   []any{map[string]any{"time": "2026-05-13T00:00:00Z", "value": json.Number("102.25")}},
 		},
 	}}
 	noSeries := map[string]any{"series": []any{}}

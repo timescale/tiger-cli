@@ -1,6 +1,7 @@
 package mcp
 
 import (
+	"encoding/json"
 	"errors"
 	"net/http"
 	"testing"
@@ -55,8 +56,8 @@ func TestServiceBackupListTool(t *testing.T) {
 			"type":             "FULL",
 			"started_at":       "2026-01-15T09:30:00Z",
 			"finished_at":      "2026-01-15T09:41:12Z",
-			"duration_seconds": 672.0,
-			"size_bytes":       4.831838208e+09,
+			"duration_seconds": json.Number("672"),
+			"size_bytes":       json.Number("4831838208"),
 			"regions": []any{
 				map[string]any{"region_code": "us-east-1", "status": "FINISHED"},
 				map[string]any{"region_code": "eu-central-1", "status": "RUNNING"},
