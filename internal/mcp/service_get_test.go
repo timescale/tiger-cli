@@ -69,7 +69,7 @@ func TestServiceGetTool(t *testing.T) {
 			"region":            "us-east-1",
 			"created":           "2025-01-15T09:30:00Z",
 			"environment":       "PROD",
-			"resources":         map[string]any{"cpu": "2 cores", "memory": "8 GB", "iops": float64(6000)},
+			"resources":         map[string]any{"cpu": "2 cores", "memory": "8 GB", "iops": json.Number("6000")},
 			"storage":           "843.5 GB",
 			"replicas":          json.Number("2"),
 			"direct_endpoint":   "e6ue9697jf.project.tsdb.cloud.timescale.com:5432",

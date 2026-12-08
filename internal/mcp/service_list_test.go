@@ -66,7 +66,7 @@ func TestServiceListTool(t *testing.T) {
 				"region":      "us-east-1",
 				"created":     "2025-01-15T09:30:00Z",
 				"environment": "DEV",
-				"resources":   map[string]any{"cpu": "4 cores", "memory": "16 GB", "iops": float64(6000)},
+				"resources":   map[string]any{"cpu": "4 cores", "memory": "16 GB", "iops": json.Number("6000")},
 				"storage":     "843.5 GB",
 			},
 			map[string]any{
