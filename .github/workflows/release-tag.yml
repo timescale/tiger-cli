@@ -1,0 +1,16 @@
+name: Release tag
+
+# Starts the Release workflow, which publishes the tag.
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions: {}
+
+jobs:
+  trigger:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Hand off to the Release workflow
+        run: echo "The Release workflow publishes $GITHUB_REF_NAME."

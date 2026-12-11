@@ -244,6 +244,9 @@ done at the command line:
 VERSION=X.X.X && git tag -a v${VERSION} -m "${VERSION}" && git push origin v${VERSION} && git push
 ```
 
+The tag must be on `main` and be the newest `v*` tag there. Release tags can't
+be moved or deleted once pushed.
+
 ## Getting Help
 
 - **GitHub Issues**: Report bugs or request features at https://github.com/timescale/tiger-cli/issues

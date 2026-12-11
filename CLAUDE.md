@@ -34,7 +34,7 @@ Use the official product names in all user-facing text (documentation, code comm
   - **`docs/cli/`** - The generated CLI reference, one Markdown file per command. Never edited by hand (see [CLI Reference Docs](#cli-reference-docs)).
 - **`scripts/`** - Build and installation scripts (`install.sh`, `install.ps1`, completions generation) and the integration test runner (`test-integration.sh`).
 - **`openapi.yaml`** - OpenAPI spec for the Tiger Cloud API, from which the API client is generated. It is a verbatim copy synced from the API's own spec and is never edited here (see [Code Generation](#code-generation)).
-- **`.github/`** - GitHub Actions CI/CD workflows for testing (`test.yml`) and releases (`release.yml`).
+- **`.github/`** - GitHub Actions CI/CD workflows for testing (`test.yml`) and releases (`release-tag.yml` and `release.yml`; see [Releases](#releases)).
 - **`.goreleaser.yaml`** - GoReleaser configuration for building and publishing releases.
 - **`Dockerfile`** - The container image published to `ghcr.io/timescale/tiger-cli`, which defaults to running `tiger mcp start`.
 - **`docker-compose.yaml`** - Builds and runs that image locally.
@@ -381,9 +381,11 @@ Creating a release automatically triggers a build and publish via GoReleaser. To
    ```bash
    gh release create v<NEXT_VERSION> --generate-notes --latest
    ```
-5. If the user asks to watch the workflow:
+5. If the user asks to watch the workflow, wait for the `Release` run to appear (it starts once the tag's `Release tag` run finishes), then:
    ```bash
-   gh run watch $(gh run list -w Release -b v<NEXT_VERSION> -L 1 --json databaseId -q '.[0].databaseId')
+   gh run watch $(gh run list -w Release -L 1 --json databaseId -q '.[0].databaseId')
    ```
 
-The release's tag triggers `release.yml`, which runs GoReleaser (configured in `.goreleaser.yaml`) to build and publish everywhere at once: GitHub Releases binaries for macOS/Linux/Windows, the Homebrew formula in `timescale/homebrew-tap`, binaries in the `tiger-cli-releases` S3 bucket behind `https://cli.tigerdata.com` (used by the install script and Homebrew), Debian/RPM packages on PackageCloud, the Docker image on `ghcr.io/timescale/tiger-cli`, and the `server.json` manifest (rendered from `server-template.json`) to the MCP registry. Always release this way — never push a tag directly, so every release has a GitHub release behind it.
+The release's tag starts `release-tag.yml`, which in turn starts `release.yml` through its `workflow_run` trigger. `release.yml` runs in the `release` GitHub environment, which holds the publish secrets. It checks out the tag, which must be on `main` and be the newest `v*` tag there, and runs GoReleaser (configured in `.goreleaser.yaml`) to build and publish everywhere at once: GitHub Releases binaries for macOS/Linux/Windows, the Homebrew formula in `timescale/homebrew-tap`, binaries in the `tiger-cli-releases` S3 bucket behind `https://cli.tigerdata.com` (used by the install script and Homebrew), Debian/RPM packages on PackageCloud, the Docker image on `ghcr.io/timescale/tiger-cli`, and the `server.json` manifest (rendered from `server-template.json`) to the MCP registry. Always release this way — never push a tag directly, so every release has a GitHub release behind it. Release tags can't be moved or deleted once created.
+
+Only `release.yml` may use the `release` environment.
