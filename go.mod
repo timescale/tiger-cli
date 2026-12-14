@@ -1,6 +1,6 @@
 module github.com/timescale/tiger-cli
 
-go 1.27.4
+go 1.27.5
 
 tool (
 	github.com/oapi-codegen/oapi-codegen/v2/cmd/oapi-codegen
